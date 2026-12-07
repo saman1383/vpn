@@ -1,0 +1,41 @@
+name: CI
+
+# Every change is built and tested before it lands: `go vet`, the full test
+# suite (including the e2e tunnels), and a real binary build with cgo/libpcap —
+# the same shape as the release pipeline, so a green CI means a releasable tree.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build prerequisites
+        # The Packet tunnel's pcap engine links against libpcap; the headers
+        # are the only non-Go build dependency.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpcap-dev
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./... -timeout 20m
+
+      - name: Build
+        run: make build
