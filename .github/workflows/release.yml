@@ -17,6 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install build prerequisites
+        # The Packet tunnel's pcap engine links against libpcap (headers for
+        # the amd64 build), and the arm64 asset is cross-compiled — that needs
+        # the aarch64 cross-toolchain plus the arm64 flavour of libpcap so the
+        # cross-linker resolves -lpcap for the right architecture.
+        run: |
+          sudo dpkg --add-architecture arm64
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc libpcap-dev gcc-aarch64-linux-gnu libpcap-dev:arm64
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
