@@ -1,21 +1,21 @@
-# Backup & restore
+# بکاپ و ری‌استور
 
-Everything in one portable `.tar.gz`: every tunnel and token, the web-panel
-password, Telegram settings, TLS certificates, and the auto-refresh schedule.
-Backups live in `/root/SamanTun/backups`.
+همه‌چیز در یک `.tar.gz` قابل حمل: همهٔ تونل‌ها و توکن‌ها، رمز پنل وب، تنظیمات
+تلگرام، گواهی‌های TLS، و زمان‌بندی auto-refresh. بکاپ‌ها در
+`/root/SamanTun/backups` نگهداری می‌شوند.
 
-## Restore
+## ری‌استور
 
-Restoring **re-registers and starts every tunnel**, and traffic totals carry on
-from where the backup left off rather than resetting to zero.
+ری‌استور **همهٔ تونل‌ها را دوباره ثبت و استارت می‌کند**، و مجموع ترافیک از همان
+جایی که بکاپ تمام شده ادامه پیدا می‌کند و صفر نمی‌شود.
 
-## Where you can do it
+## کجا می‌توانی انجامش بدهی
 
-- the **CLI** — **Backup & Restore**,
-- the [web panel](web-panel.md) — **Settings**, or
-- the [Telegram bot](telegram-bot.md) — **Backup** button.
+- **CLI** — **Backup & Restore**،
+- [پنل وب](web-panel.md) — **Settings**، یا
+- [ربات تلگرام](telegram-bot.md) — دکمهٔ **Backup**.
 
-> Keep a backup file private — it contains tokens and the panel password.
+> فایل بکاپ را خصوصی نگه دار — توکن‌ها و رمز پنل داخلش است.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

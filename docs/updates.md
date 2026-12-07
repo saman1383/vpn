@@ -1,32 +1,32 @@
-# Updates & rollback
+# آپدیت و بازگشت
 
-The **Update** menu detects a newer GitHub release and installs the prebuilt
-`samantun_linux_<arch>.tar.gz`.
+منوی **Update** یک GitHub release جدیدتر را شناسایی می‌کند و
+`samantun_linux_<arch>.tar.gz` از پیش ساخته‌شده را نصب می‌کند.
 
-## How it downloads
+## چطور دانلود می‌کند
 
-**Direct from GitHub, or through a tunnel peer** when this server cannot reach
-GitHub itself. Both paths terminate TLS at GitHub, so the download is verified
-against the release's published **SHA-256**.
+**مستقیم از GitHub، یا از طریق یک peer تونل** وقتی این سرور خودش به GitHub
+دسترسی ندارد. هر دو مسیر TLS را در GitHub خاتمه می‌دهند، پس دانلود با
+**SHA-256** منتشرشدهٔ release کنترل می‌شود.
 
-**An archive that cannot be verified is refused, not installed.** A server that
-can reach neither path installs offline instead — see the offline install
-section in the main README.
+**آرشیوی که قابل راستی‌آزمایی نباشد رد می‌شود، نصب نمی‌شود.** سروری که به هیچ‌کدام
+از دو مسیر دسترسی ندارد، به‌صورت آفلاین نصب می‌کند — بخش offline install در
+README اصلی را ببین.
 
-## Safety net
+## شبکهٔ ایمنی
 
-Before touching anything, Update saves a **restore point**. After installing it
-health-checks the result and **rolls back by itself** if anything fails to come
-back up. You can also roll back on demand from **Update → Restore points**.
+قبل از دست زدن به هر چیزی، Update یک **نقطهٔ بازیابی** ذخیره می‌کند. بعد از نصب،
+نتیجه را health-check می‌کند و اگر چیزی بالا نیامد **خودش برمی‌گرداند**. می‌توانی
+درخواستی هم از **Update → Restore points** بازگردانی کنی.
 
-## Channels
+## کانال‌ها
 
-Follow **stable** (default) or **beta** under **Update → Release channel**.
+در **Update → Release channel** کانال **stable** (پیش‌فرض) یا **beta** را دنبال کن.
 
-## Upgrading a very old install
+## ارتقای یک نصب خیلی قدیمی
 
-From a clone-based install (≤ v1.2.0): run Update once; after that it is
-release-based.
+از نصب مبتنی بر clone (≤ v1.2.0): یک‌بار Update را اجرا کن؛ بعد از آن مبتنی بر
+release می‌شود.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

@@ -1,54 +1,52 @@
-# When a server is filtered, blocked, or its IP is dirty
+# وقتی سرور فیلتر، بلاک، یا IP‌اش کثیف است
 
-Three different problems get lumped together as "it's filtered." They have
-different fixes, so it helps to tell them apart.
+سه مشکل متفاوت زیر یک عنوان «فلتر شده» جمع می‌شوند. راه‌حل‌های متفاوتی دارند، پس
+تفصیل‌شان خوب است.
 
-| Problem | What you see | What fixes it |
-|---------|--------------|---------------|
-| **Pattern / DPI filtering** | The connection is throttled, reset, or dies after a moment — the *traffic* is what's flagged. | An obfuscated transport — **TCP + Stealth** or **WSS**. |
-| **The IP is hard-blocked (L3)** | The address is simply unreachable; nothing connects. | A **clean IP**, or reach the server through a **CDN edge**. |
-| **The IP is "dirty"** | The tunnel is fine, but destination sites block it, throw captchas, etc. | A **cleaner exit IP** — this is the exit's reputation, not the tunnel. |
+| مشکل | چه می‌بینی | راه‌حل |
+|------|-----------|--------|
+| **فیلترینگ الگو/DPI** | اتصال throttle می‌شود، reset می‌شود، یا بعد از لحظه‌ای می‌میرد — *ترافیک* چیزی است که flag شده. | یک ترانسپورت obfuscationشده — **TCP + Stealth** یا **WSS**. |
+| **IP به‌سختی بلاک شده (L3)** | آدرس اصلاً در دسترس نیست؛ هیچ‌چیز وصل نمی‌شود. | یک **IP تمیز**، یا رسیدن به سرور از طریق **CDN edge**. |
+| **IP «کثیف» است** | تونل سالم است، اما سایت‌های مقصد آن را بلاک می‌کنند، captcha نشان می‌دهند و غیره. | یک **IP خروجی تمیزتر** — این اعتبار خروجی است، نه تونل. |
 
-## If the kharej (client) is filtered
+## اگر kharej (کلاینت) فیلتر شده
 
-This is the common case: a foreign VPS whose connection into Iran is throttled
-or dropped by **how the traffic looks** (DPI). This is exactly what the stealth
-transports are for.
+این حالت رایج است: یک VPS خارجی که اتصالش به ایران با توجه به **ظاهر ترافیک**
+(DPI) throttle یا قطع می‌شود. دقیقاً برای همین است که ترانسپورت‌های stealth وجود
+دارند.
 
-- **Use TCP + Stealth.** It wraps the tunnel in a Noise layer with no
-  fingerprint — on the wire it is indistinguishable from random bytes, so there
-  is nothing for inspection to match, and the connection comes up.
-- **Or use WSS**, which looks like a browser loading an ordinary HTTPS website
-  (Chrome TLS fingerprint + a [decoy site](camouflage.md)).
+- **از TCP + Stealth استفاده کن.** تونل را در لایه‌ای Noise بدون fingerprint
+  می‌پیچد — روی سیم از بایت‌های تصادفی قابل تشخیص نیست، پس چیزی برای تطبیق
+  بازرسی نمانده و اتصال بالا می‌آید.
+- **یا از WSS استفاده کن**، که شبیه مرورگری به نظر می‌رسد که یک وب‌سایت HTTPS
+  عادی را باز می‌کند (fingerprint تونل کروم + یک [سایت طعمه](camouflage.md)).
 
-> This works in practice, not just in theory: a Germany server that was filtered
-> from Iran came back online as soon as its tunnel was switched to **TCP +
-> Stealth** on port 443.
+> این در عمل جواب می‌دهد، نه فقط در تئوری: یک سرور آلمان که از ایران فیلتر بود،
+> به‌محض اینکه تونلش روی **TCP + Stealth** و پورت 443 عوض شد دوباره برقرار شد.
 
-See [Transports](transports.md) for how each carrier looks on the wire.
+برای اینکه هر حامل روی سیم چه شکلی است [ترنسپورت‌ها](transports.md) را ببین.
 
-## If the Iran server's address is filtered
+## اگر آدرس سرور ایران فیلتر شده
 
-The client can hold several addresses for the same server and fail over
-automatically, and can reach it through a CDN edge instead of the origin:
+کلاینت می‌تواند چند آدرس برای همان سرور نگه دارد و خودکار failover کند، و می‌تواند
+به‌جای origin از یک CDN edge به آن برسد:
 
-- **[Backup server addresses + failover + load balancing](failover-load-balancing.md)** —
-  a second IP, another port, or a CDN edge in front of the server.
-- **CDN edge** (`Edge IP` at setup) — the client connects to the CDN, which
-  forwards to the server, so the server's own IP is never exposed to the client
-  side. WSS on a CDN-proxied port (443, 8443, 2053, …) is the combination that
-  works through a CDN.
+- **[آدرس‌های سرور پشتیبان + failover + load balancing](failover-load-balancing.md)** —
+  یک IP دوم، یک پورت دیگر، یا یک CDN edge جلوی سرور.
+- **CDN edge** (`Edge IP` موقع راه‌اندازی) — کلاینت به CDN وصل می‌شود، CDN به
+  سرور forward می‌کند، پس IP خودِ سرور هیچ‌وقت برای سمت کلاینت افشا نمی‌شود. WSS
+  روی پورت proxyشدهٔ CDN (443، 8443، 2053، …) ترکیبی است که از CDN عبور می‌کند.
 
-## The honest limits
+## محدودیت‌های صادقانه
 
-- **Obfuscation cannot un-block an IP.** If an address is blocked at the IP layer
-  (L3) — not by pattern — no transport makes it reachable. You need a different,
-  clean IP, or a CDN edge in front of it.
-- **A dirty exit is not a tunnel problem.** If the kharej IP is blacklisted by the
-  services you reach through it, the tunnel still establishes; the fix is a
-  cleaner exit IP, not a different transport.
-- SamanTun does **not** relay through a third hop, so a fully IP-blocked endpoint
-  with no CDN option needs a clean address.
+- **Obfuscation نمی‌تواند یک IP را از بلاک دربیاورد.** اگر آدرسی در لایهٔ IP (L3)
+  بلاک شده — نه با الگو — هیچ ترانسپورتی در دسترسش نمی‌کند. به یک IP تمیز دیگر،
+  یا یک CDN edge جلوی آن نیاز داری.
+- **یک خروجی کثیف مشکل تونل نیست.** اگر IP خارج (kharej) در سرویس‌هایی که از
+  طریقش می‌روی blacklist شده باشد، تونل همچنان برقرار می‌شود؛ راه‌حل یک IP خروجی
+  تمیزتر است، نه ترانسپورت متفاوت.
+- SamanTun از طریق هاپ سوم **رله نمی‌کند**، پس یک endpoint کاملاً IPبلاک‌شده بدون
+  گزینهٔ CDN به آدرس تمیز نیاز دارد.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

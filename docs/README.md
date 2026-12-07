@@ -1,30 +1,30 @@
-# SamanTun docs
+# مستندات SamanTun
 
-Detailed pages for each part of SamanTun. Start with the
-[main README](../README.md) for the overview and install.
+صفحات تفصیلی هر بخش از SamanTun. برای دید کلی و نصب، از
+[README اصلی](../README.md) شروع کن.
 
-### Setup & management
-- [The CLI menu](cli-menu.md)
-- [Failover & load balancing](failover-load-balancing.md)
-- [Per-tunnel limits](limits.md)
-- [Server layout (file locations)](server-layout.md)
+### راه‌اندازی و مدیریت
+- [منوی CLI](cli-menu.md)
+- [فال‌اور و Load Balancing](failover-load-balancing.md)
+- [محدودیت‌های هر تونل](limits.md)
+- [چیدمان سرور (محل فایل‌ها)](server-layout.md)
 
-### Transports & performance
-- [Transports — every one explained](transports.md)
-- [Decoy site (WSS camouflage)](camouflage.md)
-- [When a server is filtered, blocked, or dirty](filtered-or-dirty-ip.md)
-- [Choosing a transport (Link Test)](choosing-a-transport.md)
-- [Performance presets](performance-presets.md)
-- [Real client IP (PROXY protocol)](real-client-ip.md)
+### ترانسپورت‌ها و کارایی
+- [ترنسپورت‌ها — توضیح همهٔ موارد](transports.md)
+- [سایت طعمه (استتار WSS)](camouflage.md)
+- [وقتی سرور فیلتر، بلاک یا آی‌پی‌اش کثیف است](filtered-or-dirty-ip.md)
+- [انتخاب ترانسپورت (Link Test)](choosing-a-transport.md)
+- [پیش‌تنظیم‌های کارایی](performance-presets.md)
+- [IP واقعی کلاینت (PROXY protocol)](real-client-ip.md)
 
-### Monitoring
-- [Web panel](web-panel.md)
-- [Telegram bot](telegram-bot.md)
-- [Alerts](alerts.md)
-- [Tunnel Metrics](tunnel-metrics.md)
+### مانیتورینگ
+- [پنل وب](web-panel.md)
+- [ربات تلگرام](telegram-bot.md)
+- [هشدارها](alerts.md)
+- [متریک تونل](tunnel-metrics.md)
 - [Health Check](health-check.md)
-- [Monitor service](monitor-service.md)
+- [سرویس مانیتور](monitor-service.md)
 
-### Maintenance
-- [Backup & restore](backup-restore.md)
-- [Updates & rollback](updates.md)
+### نگهداری
+- [بکاپ و ری‌استور](backup-restore.md)
+- [آپدیت و بازگشت](updates.md)

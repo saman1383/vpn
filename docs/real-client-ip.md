@@ -1,23 +1,23 @@
-# Real client IP (PROXY protocol v2)
+# IP واقعی کلاینت (PROXY protocol v2)
 
-The service behind the tunnel normally sees every connection as coming from the
-tunnel itself — so a VPN panel counts all users as one device, and per-user
-device limits stop working.
+سرویسی که پشت تونل است معمولاً هر اتصال را از خودِ تونل می‌بیند — یعنی یک پنل
+VPN همهٔ کاربران را یک دستگاه حساب می‌کند و محدودیت دستگاهِ هر کاربر از کار
+می‌افتد.
 
-Turn on **Edit → Real client IP (PROXY protocol)** and SamanTun prefixes each
-forwarded connection with a PROXY protocol v2 header carrying the user's real IP
-and port, so the backend sees each user's own address.
+**Edit → Real client IP (PROXY protocol)** را روشن کن تا SamanTun به هر اتصال
+forwardشده یک هدر PROXY protocol v2 با IP و پورت واقعی کلاینت پیشوند کند؛ این‌طوری
+بک‌اند آدرس خودِ هر کاربر را می‌بیند.
 
-## Availability
+## در دسترس بودن
 
-Works on **TCP, TCP Mux, KCP, WS Mux and WSS Mux**. The plain WebSocket and raw
-UDP transports have nowhere to put the header.
+روی **TCP، TCP Mux، KCP، WS Mux و WSS Mux** کار می‌کند. ترانسپورت‌های WebSocket
+خام UDP خام جایی برای گذاشتن هدر ندارند.
 
-## Important
+## مهم
 
-**The backend must be configured to accept PROXY Protocol v2 first.** If it is
-not, it reads the header as ordinary traffic and every connection breaks. It is
-**off by default** for exactly this reason — enable it on both sides together.
+**بک‌اند باید اول طوری تنظیم شده باشد که PROXY Protocol v2 را بپذیرد.** اگر
+نباشد، هدر را به‌عنوان ترافیک عادی می‌خواند و همهٔ اتصال‌ها می‌شکند. به همین
+دلیل به‌صورت **پیش‌فرض خاموش** است — هر دو طرف را با هم روشن کن.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

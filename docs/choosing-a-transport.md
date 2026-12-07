@@ -1,38 +1,40 @@
-# Choosing a transport (Link Test)
+# انتخاب ترانسپورت (Link Test)
 
-Not sure which transport suits your route? Let SamanTun measure it.
+مطمئن نیستی کدام ترانسپورت برای مسیرت مناسب است؟ بگذار SamanTun اندازه بگیرد.
 
-## Run the test
+## اجرای تست
 
-On the **abroad (kharej)** server, go to **Manage → Link Test**. It measures
-latency, jitter and packet loss **over TCP** — never ICMP, because many networks
-on this route drop ping while carrying tunnel traffic perfectly well. It then:
+روی سرور **خارج (kharej)** برو به **Manage → Link Test**. تأخیر (latency)،
+جیتر و از دست رفتن بسته را **روی TCP** اندازه می‌گیرد — هرگز ICMP، چون خیلی از
+شبکه‌ها در این مسیر پینگ را drop می‌کنند ولی ترافیک تونل را کامل حمل می‌کنند. بعد:
 
-- recommends a transport and explains **why**, and
-- offers to derive the liveness timers from your real round trip instead of the
-  fixed defaults.
+- یک ترانسپورت پیشنهاد می‌دهد و **چرا** را توضیح می‌دهد، و
+- پیشنهاد می‌دهد تایمرهای liveness را به‌جای مقادیر پیش‌فرض ثابت، از round trip
+  واقعی‌ات استخراج کند.
 
-## The short version
+## خلاصهٔ کوتاه
 
-| Situation | Use |
-|-----------|-----|
-| The route loses packets | **UDP + KCP** — repairs loss with forward error correction |
-| The link is clean | **TCP Mux** |
-| You need to look like a browser loading HTTPS | **WSS** — sends a real Chrome TLS fingerprint |
-| The connection itself is being filtered | **TCP + Stealth** — encrypted with no fingerprint at all |
+| وضعیت | استفاده کن از |
+|-------|---------------|
+| مسیر بسته از دست می‌دهد | **UDP + KCP** — از دست رفتن را با forward error correction ترمیم می‌کند |
+| لینک تمیز است | **TCP Mux** |
+| باید شبیه یک مرورگر در حال بارگذاری HTTPS به نظر برسی | **WSS** — یک fingerprint واقعی TLS کروم می‌فرستد |
+| خودِ اتصال دارد فیلتر می‌شود | **TCP + Stealth** — رمزنگاری‌شده و بدون هیچ fingerprint |
 
-**KCP runs over UDP** — if your provider filters UDP, it will not help; pick a
-TCP-based transport instead.
 
-## The families
 
-- **TCP** — reliable stream. `TCP Mux` runs many streams over one connection;
-  `TCP + Stealth` wraps it in a Noise layer with no fingerprint.
-- **UDP** — datagrams. `UDP + KCP` adds reliable delivery + FEC.
-- **WebSocket** — looks like web traffic. `WSS` / `WSS Mux` add TLS with a
-  browser fingerprint and bind the credential to the TLS session.
+**KCP روی UDP اجرا می‌شود** — اگر ارائه‌دهنده‌ات UDP را فیلتر کند، کمکی نمی‌کند؛
+به‌جایش ترانسپورت مبتنی بر TCP انتخاب کن.
 
-Change a tunnel's transport any time from **Edit → Change transport**.
+## خانواده‌ها
+
+- **TCP** — استریم قابل اعتماد. `TCP Mux` چند استریم را روی یک اتصال اجرا می‌کند؛
+  `TCP + Stealth` آن را در یک لایهٔ Noise بدون fingerprint می‌پیچد.
+- **UDP** — داتگرام‌ها. `UDP + KCP` تحویل قابل اعتماد + FEC اضافه می‌کند.
+- **WebSocket** — شبیه ترافیک وب به نظر می‌رسد. `WSS` / `WSS Mux` TLS با
+  fingerprint مرورگر اضافه می‌کنند و اعتبارسنجی را به جلسهٔ TLS گره می‌زنند.
+
+ترنسپورت تونل را هر وقت بخواهی از **Edit → Change transport** عوض کن.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

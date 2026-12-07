@@ -1,17 +1,17 @@
-# Tunnel Metrics
+# متریک تونل
 
-**Manage → Tunnel Metrics** shows traffic and connection counts per tunnel, and
-for **KCP** the numbers that actually explain a slow link:
+**Manage → Tunnel Metrics** ترافیک و تعداد اتصال هر تونل را نشان می‌دهد، و برای
+**KCP** اعدادی را که واقعاً یک لینک کند را توضیح می‌دهند:
 
-- retransmits,
-- lost and duplicated segments, and
-- how many packets **forward error correction (FEC)** repaired.
+- Retransmitها،
+- سگمنت‌های گم‌شده و تکراری، و
+- اینکه چند بسته **Forward Error Correction (FEC)** ترمیم کرده.
 
-That last one is the direct answer to "is KCP earning its overhead on my route?"
+آن آخری پاسخ مستقیم به این پرسش است که «آیا KCP روی مسیر من به‌صرفه هست؟»
 
-Traffic totals are counted on **every** transport and are kept across restarts,
-so the numbers do not reset when a tunnel bounces (and they carry on after a
-[backup restore](backup-restore.md)).
+مجموع ترافیک روی **همهٔ** ترانسپورت‌ها شمرده می‌شود و با ری‌استارت هم باقی می‌ماند،
+یعنی اعداد با پرشدن تونل صفر نمی‌شوند (و بعد از [بکاپ](backup-restore.md) هم
+ادامه پیدا می‌کنند).
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

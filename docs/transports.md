@@ -1,133 +1,133 @@
-# Transports
+# ترانسپورت‌ها
 
-SamanTun carries every tunnel over one transport, chosen when you create the
-tunnel and changeable later from **Edit → Change transport**. They all move the
-same traffic between the two engines — they differ only in what they put on the
-wire, and therefore in how fast, how reliable, and how hard to detect they are.
+SamanTun هر تونل را روی یک ترانسپورت حمل می‌کند که موقع ساختن تونل انتخاب می‌شود و
+بعداً از **Edit → Change transport** قابل تغییر است. همهٔ آن‌ها همان ترافیک را بین
+دو موتور جابه‌جا می‌کنند — فقط در اینکه روی سیم چه می‌گذارند فرق دارند، و در نتیجه
+در سرعت، قابلیت اعتماد و سختیِ شناسایی‌شان.
 
-Not sure which to pick? Run **Manage → Link Test** on the kharej server; it
-measures your route and recommends one. See
-[Choosing a transport](choosing-a-transport.md).
+مطمئن نیستی کدام را انتخاب کنی؟ **Manage → Link Test** را روی سرور kharej اجرا
+کن؛ مسیرت را اندازه می‌گیرد و یکی را پیشنهاد می‌دهد. ببین
+[انتخاب ترانسپورت](choosing-a-transport.md).
 
-| Transport | Family | Encrypted handshake | PROXY protocol | Needs |
-|-----------|--------|:--:|:--:|-------|
+| ترانسپورت | خانواده | handshake رمزنگاری‌شده | PROXY protocol | نیاز دارد |
+|-----------|---------|:--:|:--:|-------|
 | TCP | TCP | — | ✅ | — |
 | TCP Mux | TCP | — | ✅ | — |
 | **TCP + Stealth** | TCP | ✅ (Noise) | ✅ | — |
-| UDP | UDP | — | — | UDP open |
-| **UDP + KCP** | UDP | ✅ (token key) | ✅ | UDP open |
-| **QUIC** | UDP | ✅ (TLS 1.3) | ✅ | UDP open |
+| UDP | UDP | — | — | UDP باز |
+| **UDP + KCP** | UDP | ✅ (کلید توکن) | ✅ | UDP باز |
+| **QUIC** | UDP | ✅ (TLS 1.3) | ✅ | UDP باز |
 | WS | WebSocket | — | — | — |
 | WS Mux | WebSocket | — | ✅ | — |
-| WSS | WebSocket | ✅ (TLS) | — | certificate |
-| WSS Mux | WebSocket | ✅ (TLS) | ✅ | certificate |
+| WSS | WebSocket | ✅ (TLS) | — | گواهی |
+| WSS Mux | WebSocket | ✅ (TLS) | ✅ | گواهی |
 
-"Encrypted handshake" means the tunnel's own credential is protected on the
-wire. On the plain transports (TCP, TCP Mux, UDP, WS, WS Mux) the token is sent
-as-is, so use one of the encrypted transports on an untrusted path.
+«handshake رمزنگاری‌شده» یعنی اعتبارسنجی خودِ تونل روی سیم محافظت می‌شود. روی
+ترنسپورت‌های ساده (TCP، TCP Mux، UDP، WS، WS Mux) توکن as-is فرستاده می‌شود، پس روی
+یک مسیر غیرقابل اعتماد از یکی از ترانسپورت‌های رمزنگاری‌شده استفاده کن.
 
 ---
 
-## TCP family
+## خانوادهٔ TCP
 
 ### TCP
-A plain, reliable TCP stream. The simplest transport and a fine default on a
-clean link. Fast, low overhead, no encryption of its own — anything sensitive
-inside it should already be encrypted (VPN or TLS traffic usually is).
+یک استریم TCP ساده و قابل اعتماد. ساده‌ترین ترانسپورت و انتخاب خوبی روی یک لینک
+تمیز. سریع، سربار کم، بدون رمزنگاری خودش — هر چیز حساس داخلش باید از قبل
+رمزنگاری شده باشد (ترافیک VPN یا TLS معمولاً هست).
 
 ### TCP Mux
-The same TCP stream, but many logical connections are **multiplexed** over a
-small pool of real connections (via smux). This cuts the cost of opening a fresh
-connection per request and behaves well when a service makes many short-lived
-connections. Supports the PROXY protocol.
+همان استریم TCP، ولی چند اتصال منطقی روی یک استخر کوچک از اتصال‌های واقعی
+**multiplex** می‌شوند (از طریق smux). این هزینهٔ باز کردن اتصال تازه به‌ازای هر
+درخواست را کم می‌کند و وقتی یک سرویس اتصال‌های کوتاه‌عمر زیادی می‌سازد خوب رفتار
+می‌کند. از PROXY protocol پشتیبانی می‌کند.
 
 ### TCP + Stealth
-A TCP tunnel wrapped in a **Noise (NNpsk0) record layer**. On the wire it is two
-short bursts that look like random bytes, followed by an encrypted stream that
-looks the same — **no TLS ClientHello, no recognisable protocol, nothing for
-deep packet inspection to fingerprint**.
+یک تونل TCP در یک **لایهٔ رکورد Noise (NNpsk0)** پیچیده شده. روی سیم دو burst
+کوتاه است که شبیه بایت تصادفی به نظر می‌رسند، دنبال‌شان یک استریم رمزنگاری‌شده‌ای
+که همان شکلی است — **نه TLS ClientHello، نه پروتکل قابل تشخیص، نه چیزی برای اینکه
+deep packet inspection بتواند fingerprint کند**.
 
-The pre-shared key is derived from the tunnel token, so the transport needs no
-key of its own. Because that key is mixed in from the first message, a peer
-without the token cannot even complete the handshake: the server replies with
-nothing, so a port scan finds a dead port rather than a service. Reach for it
-where filtering is heavy and you want the connection itself to be unremarkable.
-Costs a little more CPU than plain TCP for the encryption.
+کلید pre-shared از توکن تونل استخراج می‌شود، پس ترانسپورت به کلید خودش نیاز
+ندارد. چون آن کلید از همان پیام اول در آن مخلوط می‌شود، peer بدون توکن حتی
+handshake را هم نمی‌تواند کامل کند: سرور با هیچ‌چیز جواب نمی‌دهد، پس یک port scan
+یک پورت مرده پیدا می‌کند نه یک سرویس. جایی سراغش برو که فیلترینگ سنگین است و
+می‌خواهی خودِ اتصال هم ناچیز به نظر برسد. به‌خاطر رمزنگاری کمی CPU بیشتر از TCP
+ساده هزینه دارد.
 
 ---
 
-## UDP family
+## خانوادهٔ UDP
 
 ### UDP
-Raw datagrams, for forwarding UDP-based services. No reliability layer — packets
-that are lost stay lost, which is correct for protocols that expect that.
+داتگرام‌های خام، برای forward کردن سرویس‌های مبتنی بر UDP. لایهٔ قابلیت اعتماد
+ندارد — بسته‌هایی که گم شوند گم می‌مانند، که برای پروتکل‌هایی که همین را انتظار
+دارند درست است.
 
 ### UDP + KCP
-A reliable, ordered protocol built on top of UDP, with **forward error
-correction**: for every batch of data packets it sends a few parity packets, so
-the receiver repairs lost packets **instantly** instead of waiting a full round
-trip for a retransmit. This is the transport for a route that loses packets
-where TCP keeps backing off. Datagrams are encrypted with a key derived from the
-tunnel token.
+یک پروتکل قابل اعتماد و مرتب که روی UDP ساخته شده، با **forward error
+correction**: به‌ازای هر دسته بستهٔ داده چند بستهٔ parity می‌فرستد، پس گیرنده
+بسته‌های گم‌شده را **فوری** ترمیم می‌کند به‌جای اینکه یک round trip کامل برای
+retransmit صبر کند. این ترانسپورتِ مسیری است که بسته گم می‌کند و TCP مدام
+backoff می‌شود. داتگرام‌ها با کلیدی رمزنگاری می‌شوند که از توکن تونل استخراج شده.
 
-> KCP runs over UDP. **If your provider filters or throttles UDP, it will not
-> help** — use a TCP-based transport instead. Test before committing to it.
+> KCP روی UDP اجرا می‌شود. **اگر ارائه‌دهنده‌ات UDP را فیلتر یا throttle کند، کمکی
+> نمی‌کند** — به‌جایش از ترانسپورت مبتنی بر TCP استفاده کن. قبل از اینکه متعهدش شوی
+> تست کن.
 
-[Tunnel Metrics](tunnel-metrics.md) shows KCP's retransmits, lost/duplicated
-segments and how many packets FEC repaired — the numbers that tell you whether
-KCP is earning its overhead on your route.
+[Tunnel Metrics](tunnel-metrics.md) retransmitها، سگمنت‌های گم‌شده/تکراری KCP و اینکه
+FEC چند بسته ترمیم کرده را نشان می‌دهد — اعدادی که بهت می‌گویند KCP روی مسیرت به‌صرفه
+هست یا نه.
 
 ### QUIC
-QUIC multiplexes many **reliable, ordered streams over a single UDP flow**, so it
-gives mux-like concurrency without a separate SMUX layer, with its own loss
-recovery and congestion control — and a **TLS 1.3** handshake underneath, so the
-tunnel's token is never sent in the clear. The certificate is self-signed (the
-token is still what authenticates the tunnel), so no certificate has to be
-provisioned. Like KCP it rides on UDP, so **it needs UDP to be open**; if your
-provider filters or throttles UDP, use a TCP-based transport instead.
+QUIC چند **استریم قابل اعتماد و مرتب را روی یک جریان UDP واحد multiplex** می‌کند،
+پس همزمانی شبیه mux را بدون یک لایهٔ SMUX جداگانه می‌دهد، با بازیابی از دست
+رفتگی و کنترل ازدحام خودش — و یک handshake **TLS 1.3** در زیرش، پس توکن تونل
+هرگز clear فرستاده نمی‌شود. گواهی self-signed است (توکن همان چیزی است که تونل را
+احراز هویت می‌کند)، پس لازم نیست گواهی تهیه شود. مثل KCP روی UDP سوار می‌شود، پس
+**به UDP باز نیاز دارد**؛ اگر ارائه‌دهنده‌ات UDP را فیلتر یا throttle می‌کند، از
+ترنسپورت مبتنی بر TCP استفاده کن.
 
 ---
 
-## WebSocket family
+## خانوادهٔ WebSocket
 
-These frame the tunnel as ordinary web traffic, which is useful where only
-HTTP/HTTPS gets through, or where you want to sit behind a CDN.
+این‌ها تونل را مثل ترافیک وب عادی قاب می‌کنند، که جایی به‌درد می‌خورد که فقط
+HTTP/HTTPS عبور می‌کند، یا اینکه بخواهی پشت یک CDN بنشینی.
 
 ### WS / WS Mux
-Plain (unencrypted) WebSocket. `WS Mux` adds multiplexing over a connection pool
-and supports the PROXY protocol. Because the transport itself is not encrypted,
-the token travels in the clear — fine behind TLS termination you control, but
-prefer WSS on an untrusted path.
+WebSocket ساده (بدون رمزنگاری). `WS Mux` multiplexing روی یک استخر اتصال اضافه
+می‌کند و از PROXY protocol پشتیبانی می‌کند. چون خودِ ترانسپورت رمزنگاری نشده،
+توکن clear عبور می‌کند — پشت یک TLS termination که خودت کنترل‌اش می‌کنی قابل
+قبول است، اما روی مسیر غیرقابل اعتماد WSS را ترجیح بده.
 
 ### WSS / WSS Mux
-WebSocket over **TLS**. `WSS Mux` adds multiplexing (and the PROXY protocol).
-Two things make these more than "WS with TLS":
+WebSocket روی **TLS**. `WSS Mux` multiplexing (و PROXY protocol) اضافه می‌کند.
+دو چیز این‌ها را بیش از «WS با TLS» می‌کند:
 
-- **Browser TLS fingerprint.** A WSS tunnel is meant to look like ordinary
-  HTTPS, but Go's default TLS ClientHello has a fingerprint of its own that
-  filtering can pick out. SamanTun sends a current **Chrome** fingerprint
-  instead, so the handshake blends into normal browser traffic.
-- **Session-bound credential.** The certificate is not verified (the tunnel
-  trusts its token, and the cert is often self-signed), which would leave a
-  bearer token readable by anything that terminates the TLS on the path. So the
-  token is not sent: each side derives keying material from the TLS session and
-  the client proves it holds the token with an HMAC over that material. A man in
-  the middle has a different session and cannot replay it.
-- **Decoy site.** Anything that is not a genuine tunnel connection — a browser,
-  a scanner, a probe with the wrong token — is answered with an ordinary
-  "Welcome to nginx!" page, so the server looks like a normal HTTPS website
-  rather than a tunnel. Built in and always on. See
-  [Decoy site (WSS camouflage)](camouflage.md).
+- **fingerprint تونل مرورگر.** یک تونل WSS باید شبیه HTTPS عادی به نظر برسد، ولی
+  ClientHello پیش‌فرض Go fingerprint خاص خودش را دارد که فیلترینگ می‌تواند تشخیص
+  بدهد. SamanTun به‌جایش یک fingerprint به‌روز **کروم** می‌فرستد، پس handshake در
+  ترافیک عادی مرورگر حل می‌شود.
+- **اعتبارسنجی متصل به جلسه.** گواهی verify نمی‌شود (تونل به توکنش اعتماد دارد و
+  گواهی معمولاً self-signed است)، که این یک توکن bearer را خواندنی می‌کرد برای هر
+  چیزی که TLS را در مسیر خاتمه دهد. پس توکن فرستاده نمی‌شود: هر طرف material
+  کلیدسازی را از جلسهٔ TLS استخراج می‌کند و کلاینت با یک HMAC روی همان material
+  اثبات می‌کند که توکن را دارد. یک man-in-the-middle جلسهٔ متفاوتی دارد و نمی‌تواند
+  آن را replay کند.
+- **سایت طعمه.** هر چیزی که ارتباط واقعی تونل نباشد — مرورگر، اسکنر، probe با توکن
+  اشتباه — با یک صفحهٔ عادی «Welcome to nginx!» جواب می‌گیرد، پس سرور شبیه یک
+  وب‌سایت HTTPS عادی به نظر می‌رسد نه یک تونل. داخلی و همیشه روشن. ببین
+  [سایت طعمه (استتار WSS)](camouflage.md).
 
-**Certificate:** at setup you can get a **Let's Encrypt** certificate
-(renewed automatically, needs a domain pointing at the server) or use a
-self-signed one. This is asked during tunnel creation, and can be changed later
-from **Edit → Certificate**.
+**گواهی:** موقع راه‌اندازی می‌توانی یک گواهی **Let's Encrypt** بگیری (خودکار تمدید
+می‌شود، به دامنه‌ای که به سرور اشاره کند نیاز دارد) یا از یک گواهی self-signed
+استفاده کنی. این موقع ساختن تونل پرسیده می‌شود و بعداً از **Edit → Certificate**
+قابل تغییر است.
 
-> **CDN note:** to sit behind a CDN, the tunnel must be WSS/WSS Mux on a
-> CDN-proxied port (443, 8443, 2053, …). Setup warns you if you point a raw
-> transport at a CDN, or at a domain whose AAAA record would send the tunnel
-> over IPv6.
+> **یادداشت CDN:** برای نشستن پشت یک CDN، تونل باید WSS/WSS Mux روی پورت
+> proxyشدهٔ CDN (443، 8443، 2053، …) باشد. راه‌اندازی بهت هشدار می‌دهد اگر یک
+> ترانسپورت خام را به CDN اشاره کنی، یا به دامنه‌ای که رکورد AAAA آن تونل را روی
+> IPv6 می‌فرستد.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

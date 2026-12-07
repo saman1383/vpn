@@ -1,23 +1,22 @@
-# Monitor service
+# سرویس مانیتور
 
-The watchdog, the [Telegram bot](telegram-bot.md) and the [alerts](alerts.md)
-run as their own systemd unit, **`samantun-monitor.service`**, separately from
-the [web panel](web-panel.md).
+واچ‌داگ، [ربات تلگرام](telegram-bot.md) و [هشدارها](alerts.md) در یک unit سیستمد
+جداگانه اجرا می‌شوند: **`samantun-monitor.service`** — جدای از
+[پنل وب](web-panel.md).
 
-## Why it is separate
+## چرا جدا است
 
-Monitoring used to run inside the panel process, which made the panel a
-dependency of monitoring — backwards. Stopping the panel, or the panel crashing,
-silently stopped dropped tunnels from being restarted and stopped every alert.
+قبلاً مانیتورینگ داخل خود پروسهٔ پنل اجرا می‌شد، یعنی پنل تبدیل می‌شد به
+یک dependency برای مانیتورینگ — برعکسِ درست. با توقف پنل، یا کرش پنل، بی‌صدا
+استارت دوبارهٔ تونل‌های افتاده و همهٔ هشدارها متوقف می‌شد.
 
-Now monitoring depends on nothing but the machine being up, restarts itself if
-it dies, and keeps working when the panel is stopped.
+الان مانیتورینگ به هیچ‌چیز جز بالا بودن ماشین وابسته نیست، اگر بمیرد خودش را
+دوباره بالا می‌آورد، و وقتی پنل متوقف است همچنان کار می‌کند.
 
-## Nothing to do by hand
+## هیچ‌کار دستی لازم نیست
 
-It is installed automatically — the CLI installs it on launch and the updater
-installs it as part of an update. [Health Check](health-check.md) reports if it
-is not running.
+خودکار نصب می‌شود — CLI موقع اجرا نصبش می‌کند و آپدیتر هم بخشی از آپدیت نصبش
+می‌کند. اگر در حال اجرا نباشد، [Health Check](health-check.md) گزارش می‌دهد.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

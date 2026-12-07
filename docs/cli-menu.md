@@ -1,42 +1,44 @@
-# The CLI menu
+# منوی CLI
 
-Everything SamanTun does is reachable from one interactive menu. Open it as root:
+همهٔ کارهایی که SamanTun انجام می‌دهد از یک منوی تعاملی در دسترس است. آن را به‌صورت
+root باز کن:
 
 ```bash
 sudo samantun
 ```
 
-Every option shows a short gray description beside it, so you rarely need to
-guess what something does.
+کنار هر گزینه یک توضیح کوتاه خاکستری نوشته شده، پس کمتر پیش می‌آید حدس بزنی فلان
+گزینه چه می‌کند.
 
-## Main menu
+## منوی اصلی
 
-| Option | What it does |
-|--------|--------------|
-| **Setup Server** | Create the Iran-side tunnel that exposes ports. Always set this up first. |
-| **Setup Client** | Create the abroad (kharej) tunnel that dials the Iran server and forwards to the real service. |
-| **Manage** | Everything about existing tunnels — see below. |
-| **Backup & Restore** | Save or restore the whole configuration as one `.tar.gz`. See [Backup & restore](backup-restore.md). |
-| **Web Panel** | The monitoring dashboard — link, login code, port. See [Web panel](web-panel.md). |
-| **Optimize** | Kernel and network tuning (BBR, buffers, file limits). |
-| **Telegram Bot** | Set up status reports and alerts. See [Telegram bot](telegram-bot.md). |
-| **Update** | Update to a newer release, with restore points. See [Updates & rollback](updates.md). |
-| **Uninstall** | Remove everything. |
+| گزینه | چه می‌کند |
+|--------|-----------|
+| **Setup Server** | ساخت تونل سمت ایران که پورت‌ها را exposure می‌دهد. همیشه اول این را راه‌اندازی کن. |
+| **Setup Client** | ساخت تونل خارج (kharej) که به سرور ایران dial می‌کند و به سرویس واقعی forward می‌کند. |
+| **Manage** | همهٔ کارهای مربوط به تونل‌های موجود — در ادامه. |
+| **Backup & Restore** | ذخیره یا بازیابی کل کانفیگ به‌صورت یک `.tar.gz`. [بکاپ و ری‌استور](backup-restore.md). |
+| **Web Panel** | داشبورد مانیتورینگ — لینک، کد ورود، پورت. [پنل وب](web-panel.md). |
+| **Optimize** | تنظیم هسته و شبکه (BBR، بافرها، محدودیت فایل‌ها). |
+| **Telegram Bot** | راه‌اندازی گزارش وضعیت و هشدارها. [ربات تلگرام](telegram-bot.md). |
+| **Update** | آپدیت به release جدیدتر، همراه نقطهٔ بازیابی. [آپدیت و بازگشت](updates.md). |
+| **Uninstall** | حذف همه‌چیز. |
 
 ## Manage
 
-Per-tunnel control lives here:
+کنترل هر تونل اینجاست:
 
-- **Edit** — ports, transport, [performance preset](performance-presets.md),
-  [backup server addresses and load balancing](failover-load-balancing.md),
-  [real client IP](real-client-ip.md), [limits](limits.md), TLS certificate.
-- **Start / stop / restart**, **live log**, **delete**, and a **restart all**.
-- **Status** — a live table of every tunnel.
-- **[Health Check](health-check.md)** — find problems and get a fix for each.
-- **[Link Test](choosing-a-transport.md)** — measure the route and get a transport recommendation.
-- **[Tunnel Metrics](tunnel-metrics.md)** — traffic, connections and, on KCP, loss and FEC repairs.
-- **Auto Refresh** — restart every tunnel every N hours.
-- **File Locations** — where every config, service and backup lives. See [Server layout](server-layout.md).
+- **Edit** — پورت‌ها، ترانسپورت، [پیش‌تنظیم کارایی](performance-presets.md)،
+  [آدرس‌های سرور پشتیبان و load balancing](failover-load-balancing.md)،
+  [IP واقعی کلاینت](real-client-ip.md، [محدودیت‌ها](limits.md)، گواهی TLS.
+- **Start / stop / restart**، **لاگ زنده**، **حذف**، و **restart all**.
+- **Status** — جدول زندهٔ همهٔ تونل‌ها.
+- **[Health Check](health-check.md)** — پیدا کردن مشکلات و گرفتن راه‌حل برای هرکدام.
+- **[Link Test](choosing-a-transport.md)** — اندازه‌گیری مسیر و پیشنهاد ترانسپورت.
+- **[Tunnel Metrics](tunnel-metrics.md)** — ترافیک، اتصالات و در KCP، از دست رفتن‌ها و
+  ترمیم‌های FEC.
+- **Auto Refresh** — ری‌استارت هر تونل هر N ساعت.
+- **File Locations** — محل هر کانفیگ، سرویس و بکاپ. [چیدمان سرور](server-layout.md).
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

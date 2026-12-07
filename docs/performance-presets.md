@@ -1,20 +1,20 @@
-# Performance presets
+# پیش‌تنظیم‌های کارایی
 
-Instead of a yes/no "best performance" switch, every tunnel picks one of three
-presets. Each fills in every tuning value at once — connection pools, socket
-buffers, receive windows — and applies kernel tuning (BBR + fq, buffer ceilings,
-file limits).
+به‌جای یک کلید بله/خیر برای «بهترین کارایی»، هر تونل یکی از سه پیش‌تنظیم را
+انتخاب می‌کند. هر کدام همهٔ مقادیر تنظیم را یک‌جا پر می‌کند — پول‌های اتصال،
+بافر سوکت‌ها، پنجرهٔ دریافت — و تنظیم هسته (BBR + fq، سقف بافرها، محدودیت فایل‌ها)
+را اعمال می‌کند.
 
-| Preset | For | Notes |
-|--------|-----|-------|
-| **Balance** | a small or shared VPS | Light on CPU and RAM. |
-| **Turbo** | most people (recommended) | **Byte-for-byte identical to the old "Best Performance"**, so upgrading changes nothing about an existing tunnel. |
-| **Aggressive** | maximum throughput | Noticeably more CPU. |
+| پیش‌تنظیم | برای | توضیح |
+|-----------|------|-------|
+| **Balance** | VPS کوچک یا اشتراکی | سبک از نظر CPU و RAM. |
+| **Turbo** | اکثر کاربران (پیشنهادی) | **بایت‌به‌بایت دقیقاً مثل «Best Performance» قبلی**، پس ارتقا هیچ تغییری در تونل موجود ایجاد نمی‌کند. |
+| **Aggressive** | حداکثر توان عملیاتی | CPU به‌مراتب بیشتر. |
 
-## Changing it later
+## تغییر بعدی
 
-**Edit → Change performance preset**. Configs written before presets existed
-carry no preset field and are left exactly as they are.
+**Edit → Change performance preset**. کانفیگ‌هایی که قبل از وجود پیش‌تنظیم‌ها
+نوشته شده‌اند فیلد پیش‌تنظیم ندارند و دقیقاً همان‌طور که هستند باقی می‌مانند.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

@@ -1,13 +1,12 @@
-# Per-tunnel limits
+# محدودیت‌های هر تونل
 
-**Edit → Limits** puts two caps on a single tunnel:
+**Edit → Limits** دو سقف روی یک تونل می‌گذارد:
 
-- **Simultaneous connections** — the most forwarded connections it will carry at
-  once.
-- **Throughput** — a ceiling on its total bandwidth.
+- **تعداد همزمان اتصالات** — بیشترین اتصال forwardشده‌ای که هم‌زمان حمل می‌کند.
+- **پهنای باند (Throughput)** — سقفی روی مجموع پهنای باندش.
 
-Both are **off by default**. They are useful when several services or customers
-share one link and you want to stop any one of them from taking it all.
+هر دو به‌صورت **پیش‌فرض خاموش** هستند. وقتی چند سرویس یا چند مشتری روی یک لینک
+مشترک‌اند و نمی‌خواهی یکی همهٔ پهنای باند را بگیرد، به‌کارت می‌آیند.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

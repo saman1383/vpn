@@ -1,47 +1,45 @@
-# Decoy site (WSS camouflage)
+# سایت طعمه (استتار WSS)
 
-A WSS tunnel is meant to be indistinguishable from an ordinary HTTPS website —
-same port 443, a real domain, a valid certificate. But looking like a website
-only to the tunnel's own client is not enough: **anything else that reaches the
-server has to see a website too.** A browser that opens the domain, a scanner
-sweeping the IP, or an active probe testing the port must all get a plausible
-page — not a `401`, not a blank close, not anything that says "this is a tunnel."
+یک تونل WSS باید از یک وب‌سایت HTTPS عادی قابل تشخیص نباشد — همان پورت 443، یک
+دامنهٔ واقعی، یک گواهی معتبر. اما شبیه وب‌سایت بودن فقط برای کلاینت خودِ تونل کافی
+نیست: **هر چیز دیگری که به سرور برسد هم باید یک وب‌سایت ببیند.** مرورگری که دامنه
+را باز می‌کند، اسکنری که IP را جارو می‌کند، یا probe فعالی که پورت را تست می‌کند،
+همه باید یک صفحهٔ محتمل ببینند — نه یک `401`، نه بسته شدنِ خالی، نه هر چیزی که
+بگوید «این یک تونل است».
 
-So the WSS/WSS Mux server answers as a normal web server for every request that
-is **not** a genuine tunnel connection.
+پس سرور WSS/WSS Mux به هر درخواستی که **ارتباط واقعی تونل نیست** مثل یک وب‌سرور
+عادی جواب می‌دهد.
 
-## What counts as a genuine tunnel connection
+## چه چیزی ارتباط واقعی تونل حساب می‌شود
 
-All three must hold, or the request gets the decoy:
+هر سه باید برقرار باشند، وگرنه درخواست طعمه می‌گیرد:
 
-1. it is a **WebSocket upgrade**,
-2. on a **tunnel path** (`/channel` or `/tunnel…`), and
-3. it carries a **valid credential** (the token, or the session-bound proof over
-   TLS — see [Transports → WSS](transports.md)).
+1. یک **WebSocket upgrade** باشد،
+2. روی یک **مسیر تونل** (`/channel` یا `/tunnel…`) باشد، و
+3. یک **اعتبارسنجی معتبر** حمل کند (توکن، یا اثبات متصل به جلسه روی TLS —
+   [Transports → WSS](transports.md)).
 
-A browser GET, a request on any other path, or a WebSocket upgrade with the
-wrong token fails one of these and is served the decoy instead.
+یک GET مرورگر، درخواست روی هر مسیر دیگر، یا WebSocket upgrade با توکن اشتباه،
+یکی از این‌ها را رد می‌کند و به‌جایش طعمه سرو می‌شود.
 
-## What a probe sees
+## probe چه می‌بیند
 
-A plain, common **"Welcome to nginx!"** placeholder page, returned with
-`200 OK` and a `Server: nginx` header — one of the most ordinary things on the
-web, the kind a freshly set-up server serves. Nothing about it hints at a
-tunnel. The real tunnel only ever answers a WebSocket upgrade, on its own path,
-with the right credential.
+یک صفحهٔ placeholder ساده و رایج **«Welcome to nginx!»** که با `200 OK` و هدر
+`Server: nginx` برمی‌گردد — یکی از معمولی‌ترین چیزهای وب، همان چیزی که یک سرور تازه
+راه‌اندازی‌شده سرو می‌کند. هیچ چیزی در آن به تونل اشاره نمی‌کند. تونل واقعی فقط و
+فقط به یک WebSocket upgrade، روی مسیر خودش، با اعتبار درست جواب می‌دهد.
 
-## Why this matters against filtering
+## چرا این در برابر فیلترینگ مهم است
 
-This is the difference between "the tunnel is encrypted" and "the tunnel is
-invisible." Combined with the [Chrome TLS fingerprint](transports.md) on the
-client and a Let's Encrypt certificate, the server is, to anyone probing it, a
-normal HTTPS website — which is exactly what survives filtering that blocks the
-unfamiliar. It is built in and always on for `wss` / `wssmux`; there is nothing
-to configure.
+این تفاوت بین «تونل رمزنگاری شده» و «تونل نامرئی است». در ترکیب با
+[fingerprint تونل کروم](transports.md) روی کلاینت و یک گواهی Let's Encrypt، سرور
+برای هر کسی که probe می‌کند یک وب‌سایت HTTPS عادی است — و دقیقاً همین است که در
+فیلترینگی که ناشناخته‌ها را مسدود می‌کند دوام می‌آورد. برای `wss` / `wssmux`
+داخلی و همیشه روشن است؛ چیزی برای تنظیم کردن ندارد.
 
-> This does not replace picking a good transport. Where the connection itself is
-> being filtered rather than fingerprinted, [TCP + Stealth](transports.md) — which
-> looks like nothing at all — is the other tool.
+> این جایگزین انتخاب یک ترانسپورت خوب نیست. جایی که خودِ اتصال دارد فیلتر می‌شود
+> نه فقط fingerprint آن، [TCP + Stealth](transports.md) — که اصلاً به هیچ چیزی شبیه
+> نیست — ابزار دیگر است.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

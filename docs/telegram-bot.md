@@ -1,30 +1,30 @@
-# Telegram bot
+# ربات تلگرام
 
-Status reports and [alerts](alerts.md) delivered to Telegram — even from Iran,
-where Telegram is blocked.
+گزارش‌های وضعیت و [هشدارها](alerts.md) در تلگرام تحویل داده می‌شوند — حتی از ایران،
+جایی که تلگرام فیلتر است.
 
-## How it reaches Telegram from Iran
+## چطور از ایران به تلگرام می‌رسد
 
-A loopback port on a tunnel forwards straight to the Telegram API, and the
-**far end** (kharej) makes the outbound connection. The traffic stays TLS
-between the bot and Telegram; the tunnel only moves bytes, it cannot read them.
+یک پورت loopback روی یک تونل مستقیماً به API تلگرام forward می‌کند و
+**انتهای دور** (kharej) اتصال خروجی را برقرار می‌کند. ترافیک بین ربات و تلگرام
+همچنان TLS است؛ تونل فقط بایت‌ها را جابه‌جا می‌کند و نمی‌تواند بخواندتشان.
 
-The bot **picks a live tunnel itself and switches to another when that one
-drops**, so you never have to choose or re-choose which tunnel relays. When it
-still cannot get out, **Diagnose** walks the chain hop by hop and names the
-exact link that is broken.
+ربات **خودش یک تونل زنده انتخاب می‌کند و موقع افتادنش به تونل دیگر سوییچ می‌کند**،
+پس هیچ‌وقت لازم نیست انتخاب کنی یا دوباره انتخاب کنی کدام تونل رله کند. وقتی باز هم
+نتواند خروجی بگیرد، **Diagnose** زنجیره را هاپ‌به‌هاپ بررسی می‌کند و دقیقاً همان
+لینکی که خراب است نام می‌برد.
 
-## Setup
+## راه‌اندازی
 
-**Telegram Bot → Configure** in the CLI (or **Settings** in the [web
-panel](web-panel.md)). You need a bot token from `@BotFather` and your numeric
-user id from `@userinfobot`.
+**Telegram Bot → Configure** در CLI (یا **Settings** در [پنل وب](web-panel.md)).
+به یک bot token از `@BotFather` و شناسهٔ عددی کاربری‌ات از `@userinfobot` نیاز
+داری.
 
-## What it offers
+## چه چیزی ارائه می‌دهد
 
-Buttons and commands for **Status**, **System**, **Alerts**, **Backup**,
-**Web UI** and **Support**. Internal plumbing — the relay port, any SOCKS port,
-the API host — never appears in a message.
+دکمه‌ها و دستورات برای **Status**، **System**، **Alerts**، **Backup**،
+**Web UI** و **Support**. جزئیات داخلی — پورت رله، هر پورت SOCKS، میزبان API —
+هیچ‌وقت در پیام ظاهر نمی‌شوند.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

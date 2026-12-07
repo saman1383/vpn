@@ -1,19 +1,19 @@
-# Server layout (file locations)
+# چیدمان سرور (محل فایل‌ها)
 
-Everything lives in a tidy, predictable layout. You can also see this any time
-from **Manage → File Locations** in the CLI.
+همه‌چیز در یک چیدمان تمیز و قابل پیش‌بینی زندگی می‌کند. هر وقت بخواهی از
+**Manage → File Locations** در CLI هم می‌توانی همین را ببینی.
 
-| Path | What |
+| مسیر | چیست |
 |------|------|
-| `/root/SamanTun` | The release bundle and downloaded archives. |
-| `/root/SamanTun/backups` | [Backup](backup-restore.md) `.tar.gz` files. |
-| `/etc/samantun` | Tunnel configs (one `.toml` per tunnel) and runtime state. |
-| `/usr/local/bin/samantun` | The binary itself. |
-| `samantun-<name>.service` | A systemd unit per tunnel. |
-| `samantun-monitor.service` | The [monitor service](monitor-service.md). |
+| `/root/SamanTun` | بستهٔ نصب و آرشیوهای دانلودشده. |
+| `/root/SamanTun/backups` | فایل‌های `.tar.gz` [بکاپ](backup-restore.md). |
+| `/etc/samantun` | کانفیگ تونل‌ها (هر تونل یک `.toml`) و وضعیت اجرا. |
+| `/usr/local/bin/samantun` | خودِ باینری. |
+| `samantun-<name>.service` | یک unit سیستمد به‌ازای هر تونل. |
+| `samantun-monitor.service` | [سرویس مانیتور](monitor-service.md). |
 
-The install directory is recorded in `/etc/samantun/install_path`, which is what
-the uninstaller reads to know what to remove.
+مسیر نصب در `/etc/samantun/install_path` ثبت می‌شود؛ همان چیزی که
+ uninstaller می‌خواند تا بداند چه چیزی را پاک کند.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

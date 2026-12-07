@@ -1,23 +1,22 @@
 # Health Check
 
-**Manage → Health Check** runs a full check of the server and every tunnel, and
-prints a concrete fix under each problem it finds. It verifies:
+**Manage → Health Check** یک بررسی کامل روی سرور و همهٔ تونل‌ها اجرا می‌کند و زیر
+هر مشکلی که پیدا کند یک راه‌حل مشخص چاپ می‌کند. چک می‌کند:
 
-- kernel tuning is applied,
-- the web panel is running,
-- every tunnel's state,
-- real **TCP reachability** (not just whether systemd is happy),
-- TLS certificate expiry, and
-- token strength.
+- تنظیم هسته اعمال شده باشد،
+- پنل وب در حال اجرا باشد،
+- وضعیت هر تونل،
+- **رسیدگی واقعی TCP** (نه فقط اینکه سیستمد راضی باشد)،
+- انقضای گواهی TLS، و
+- قدرت توکن.
 
-It also reports whether the [monitor service](monitor-service.md) is running,
-and says plainly that dropped tunnels will **not** be restarted if it is down.
+همچنین گزارش می‌دهد که [سرویس مانیتور](monitor-service.md) در حال اجرا هست یا نه،
+و صریح می‌گوید که اگر پایین باشد، تونل‌های افتاده **دوباره استارت نمی‌شوند**.
 
 ## File Locations
 
-Right next to it, **Manage → File Locations** lists where every config, service
-and backup lives on the machine. See [Server layout](server-layout.md) for the
-full map.
+درست کنارش، **Manage → File Locations** فهرست می‌کند که هر کانفیگ، سرویس و بکاپ
+روی ماشین کجاست. نقشهٔ کامل را در [چیدمان سرور](server-layout.md) ببین.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)

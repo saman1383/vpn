@@ -1,44 +1,44 @@
-# Web panel
+# پنل وب
 
-A dashboard on **port 7777**, matching the CLI's look. It shows live
-CPU / RAM / disk / traffic, each tunnel's state, real ping, and logs. Backup,
-Telegram setup and the panel password live in **Settings**.
+یک داشبورد روی **پورت 7777**، با ظاهری هم‌سان با CLI. CPU / RAM / دیسک / ترافیک
+زنده، وضعیت هر تونل، پینگ واقعی و لاگ‌ها را نشان می‌دهد. بکاپ، راه‌اندازی تلگرام و
+رمز پنل در **Settings** است.
 
-Run it on the **Iran** server, where you watch things from.
+آن را روی سرور **ایران** اجرا کن، جایی که از آنجا اوضاع را زیر نظر می‌گیری.
 
-## Managing tunnels
+## مدیریت تونل‌ها
 
-The **New tunnel** button (top of the Tunnels section) opens a form that mirrors
-the CLI's *Setup Server* / *Setup Client* flows: pick the side, transport and
-preset, fill the ports, address and token, and — for a `wss`/`wssmux` server —
-the certificate (self-signed, Let's Encrypt, or existing files). An optional
-**advanced** section exposes the same manual tuning knobs the CLI offers, on top
-of the chosen preset. On a server tunnel with the token left blank, a 64-char
-token is generated and shown once so you can copy it to the client.
+دکمهٔ **New tunnel** (بالای بخش Tunnels) فرمی باز می‌کند که آینهٔ فلوی *Setup Server*
+/ *Setup Client* در CLI است: طرف، ترانسپورت و پیش‌تنظیم را انتخاب کن، پورت‌ها،
+آدرس و توکن را پر کن، و برای سرور `wss`/`wssmux` گواهی را (self-signed، Let's
+Encrypt، یا فایل‌های موجود). یک بخش **advanced** اختیاری همان دسته‌های تنظیم دستی
+CLI را روی پیش‌تنظیم انتخابی در دسترس می‌گذارد. روی یک تونل سروری که توکنش خالی
+گذاشته شده، یک توکن ۶۴ کاراکتری ساخته و یک‌بار نشان داده می‌شود تا کپی‌اش کنی و
+برای کلاینت بفرستی.
 
-A tunnel's **Details** dialog has **Restart** and **Delete** buttons. Every one
-of these actions runs exactly what the CLI runs (config file, systemd unit,
-service start/stop), so a tunnel built or removed here is identical to one built
-or removed from a terminal.
+دیالوگ **Details** یک تونل دکمه‌های **Restart** و **Delete** دارد. همهٔ این
+کارها دقیقاً همان چیزی را اجرا می‌کنند که CLI اجرا می‌کند (فایل کانفیگ، unit
+سیستمد، start/stop سرویس)، پس تونلی که اینجا ساخته یا حذف می‌شود با تونلی که از
+ترمینال ساخته یا حذف می‌شود یکسان است.
 
-## Getting in
+## ورود
 
-The link and login code are shown in the CLI under **Web Panel** (whose settings
-also cover update, panel port and password). Open the port first:
+لینک و کد ورود در CLI زیر **Web Panel** نشان داده می‌شود (تنظیماتش آپدیت، پورت پنل
+و رمز را هم پوشش می‌دهد). اول پورت را باز کن:
 
 ```bash
 sudo ufw allow 7777
 ```
 
-A password set by hand must be at least **8 characters** — the same length as
-the one generated on first run.
+رمزی که دستی گذاشته می‌شود باید حداقل **۸ کاراکتر** باشد — همان اندازهٔ رمزی که
+موقع اولین اجرا ساخته می‌شود.
 
-## Where it listens
+## کجا گوش می‌دهد
 
-By default the panel answers on every interface (`0.0.0.0`), which is what you
-want when you open it from a laptop. If you only ever reach it through an SSH
-tunnel, it does not need to answer the internet at all. Set `bind` in
-`/etc/samantun/webui.json` and restart the panel:
+به‌صورت پیش‌فرض پنل روی همهٔ interfaceها جواب می‌دهد (`0.0.0.0`)، که وقتی از
+لپ‌تاپ بازش می‌کنی همان چیزی است که می‌خواهی. اگر فقط از طریق یک تونل SSH به آن
+دسترسی داری، اصلاً لازم نیست به اینترنت جواب بدهد. در `/etc/samantun/webui.json`
+مقدار `bind` را بگذار و پنل را ری‌استارت کن:
 
 ```json
 { "bind": "127.0.0.1" }
@@ -48,23 +48,22 @@ tunnel, it does not need to answer the internet at all. Set `bind` in
 sudo systemctl restart samantun-webui
 ```
 
-Then reach it over a forwarded port from your own machine:
+بعد از ماشین خودت از طریق یک پورت forwardشده به آن برس:
 
 ```bash
 ssh -L 7777:127.0.0.1:7777 root@your-server
 ```
 
-The login page is then not on a public port at all, which is worth more than any
-password. Leave `bind` unset to keep the current behaviour.
+آن‌وقت صفحهٔ ورود اصلاً روی پورت عمومی نیست، که به‌ازای هر رمزی می‌ارزد. `bind`
+را خالی بگذار تا رفتار فعلی حفظ شود.
 
 ## HTTPS
 
-`https: true` in the same file serves the panel over TLS — self-signed against
-the server's IP, or a real Let's Encrypt certificate when `tls_domain` is set.
-Worth doing if you reach the panel over the open internet: without it the
-password and the session cookie cross the network in the clear. The session
-cookie is marked `Secure` as soon as HTTPS is on, so it is never sent back
-over a plain connection.
+`https: true` در همان فایل، پنل را روی TLS سرو می‌کند — self-signed مقابل IP سرور،
+یا یک گواهی واقعی Let's Encrypt وقتی `tls_domain` تنظیم شده. اگر از اینترنت باز به
+پنل دسترسی داری انجامش بده: بدون آن، رمز و cookie نشست در شبکه به‌صورت clear
+عبور می‌کند. cookie نشست به‌محض روشن شدن HTTPS علامت `Secure` می‌گیرد، پس هیچ‌وقت
+روی یک اتصال ساده برنمی‌گردد.
 
 ---
-[← Back to the main README](../README.md)
+[← بازگشت به README اصلی](../README.md)
