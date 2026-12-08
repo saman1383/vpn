@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#0a0a0f">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<!-- iOS does not read the manifest and does not render SVG for a home-screen
-     icon, so the whole install story there rests on these four lines. -->
+<!-- iOS ignores the manifest and will not render an SVG home-screen icon, so
+     the install story there rests on this one line. -->
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SamanTun">
@@ -15,56 +15,48 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>SamanTun · Dashboard</title>
 <style>
+  /* ============================================================
+     SamanTun panel — "Slate" design system.
+     A rewritten stylesheet: one accent variable, layered slate
+     surfaces over an obsidian ground, hairline borders instead of
+     heavy glass, and a single motion vocabulary. Everything the
+     panel colours derives from --accent-rgb, so a theme is that
+     variable and nothing else.
+     ============================================================ */
   :root{
-    /* Obsidian base — a very dark ground with a faint cool-violet undertone, so
-       the warm ember accent reads as warm against it rather than against pure
-       neutral grey. --bg is the page; --bg2 is an elevated opaque surface for
-       things that float over it (modals, drawers, the menu, toasts). */
-    --bg:#07070b; --bg2:#101017;
-    /* Glass surfaces. --card is the translucent fill a panel tints the page
-       with; --card-hi is its hover state. They stay near-transparent on purpose
-       so the atmospheric background reads through them — the depth comes from
-       the highlight and shadow tokens below, not from a heavier fill. */
-    --card:rgba(255,255,255,.045); --card-hi:rgba(255,255,255,.075);
-    --stroke:rgba(255,255,255,.10);
-    --hair:rgba(255,255,255,.07);   /* thin internal dividers */
-    /* The hairline of light along the top edge of a glass surface — the single
-       detail that makes glass read as glass rather than as a flat tinted box.
-       Applied as an inset box-shadow so it never needs a pseudo-element. */
-    --glow:rgba(255,255,255,.14);
-    /* Layered elevation. Depth is two shadows: a tight contact shadow that
-       grounds the surface, and a wide soft one that lifts it off the page. */
-    --sh-1:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
-    --sh-2:0 2px 6px rgba(0,0,0,.40), 0 24px 60px rgba(0,0,0,.40);
-    /* The single fixed accent: the red-orange of the CLI menu. It is the default
-       and the operator may pick another; every coloured thing derives from this
-       one variable, so a theme is that variable and nothing else. */
+    /* The ground: a near-black with a cool slate undertone. --bg2 is the
+       elevated opaque surface for things that float (modals, menu, toasts). */
+    --bg:#0a0a0f; --bg2:#131319;
+    /* Surfaces. Cards are a faint tint; hover lifts the tint a step. The
+       hairline border does the separating, not the fill — a lighter,
+       more legible page than a field of bright glass. */
+    --card:rgba(255,255,255,.035); --card-hi:rgba(255,255,255,.065);
+    --stroke:rgba(255,255,255,.09);
+    --hair:rgba(255,255,255,.06);
+    --glow:rgba(255,255,255,.12);
+    /* Depth: a tight contact shadow plus a wide soft lift. */
+    --sh-1:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.26);
+    --sh-2:0 2px 6px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.4);
+    /* The single fixed accent: the CLI's ember red-orange. The operator may
+       pick another; every coloured thing derives from this one value. */
     --accent-rgb:255,69,58;
     --accent:rgb(var(--accent-rgb));
     --red:var(--accent);
     --red-soft:color-mix(in srgb, var(--accent) 62%, #fff);
     --red-deep:color-mix(in srgb, var(--accent) 70%, #000);
-    /* A soft wash of the accent, for tinted fills and the glow behind primary
-       controls — derived so it tracks whatever accent is chosen. */
-    --accent-wash:rgba(var(--accent-rgb),.14);
-    /* Green is reserved for one meaning only: a tunnel that is up. Amber marks
-       one that is down. Nothing decorative uses either. */
+    --accent-wash:rgba(var(--accent-rgb),.13);
+    /* Green means exactly one thing: the tunnel is up. Amber means it is
+       down or needs attention. Nothing decorative uses either. */
     --green:#30d158; --amber:#ff9f0a;
-    --txt:#f6f6f9; --muted:#9c9ca6; --muted2:#83838a;
-    --radius:22px;
-
-    /* One motion vocabulary for the whole panel, so nothing has to guess. The
-       curve is a strong ease-out: it starts fast, which is what makes an
-       interface feel like it heard you. The durations are ceilings — a press is
-       felt rather than seen, a hover is a colour settling, and nothing that is
-       not a sheet or a drawer runs past 300ms. --ease-spring is the gentle
-       overshoot the accordions and the wizard steps open on; --t-ui is the
-       named-property transition every interactive surface shares (never `all`,
-       which would interpolate properties nobody intended). */
-    --ease-out:var(--ease-out);
-    --ease-in-out:cubic-bezier(.77,0,.175,1);
+    --txt:#f4f4f8; --muted:#9a9aa4; --muted2:#7e7e88;
+    --radius:18px;
+    /* One motion vocabulary. --ease-out starts fast (the interface feels
+       like it heard you); --ease-spring is the gentle overshoot the
+       accordions open on. Durations are ceilings — nothing that is not a
+       sheet or a drawer runs past 300ms. */
+    --ease-out:cubic-bezier(.22,1,.36,1);
     --ease-spring:cubic-bezier(.34,1.4,.64,1);
-    --t-press:140ms; --t-hover:180ms; --t-pop:220ms; --t-rise:400ms;
+    --t-press:140ms; --t-hover:180ms; --t-pop:220ms;
     --t-ui:background var(--t-hover) ease,border-color var(--t-hover) ease,
            color var(--t-hover) ease,box-shadow var(--t-hover) ease,
            transform var(--t-press) var(--ease-out);
@@ -72,821 +64,624 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{
-    /* Persian first, then the Latin stack. The panel is rendered by the
-       viewer's browser, not the server, so these are the reader's own fonts —
-       every current desktop and phone ships a good Persian face (Segoe UI /
-       Tahoma, SF Arabic, Noto Naskh Arabic), and Vazirmatn is picked up when
-       it happens to be installed. Nothing is downloaded, so the panel looks
-       the same on a server with no internet. */
+    /* Persian first, then the Latin stack — the reader's own fonts, nothing
+       downloaded, so the panel looks the same on a server with no internet. */
     font-family:Vazirmatn,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,
       system-ui,"Noto Naskh Arabic","SF Arabic",Tahoma,sans-serif;
     background:var(--bg); color:var(--txt); -webkit-font-smoothing:antialiased;
-    min-height:100dvh; padding:22px clamp(14px,4vw,40px) 60px;
-    /* An atmospheric ground: a warm ember aurora bleeding down from the top-left,
-       a cooler counter-glow at the top-right, a faint pool of accent at the
-       bottom, and a whole-page vignette that darkens the corners so the content
-       column reads as lit. All accent-derived, so it re-tints with the theme. */
+    min-height:100dvh; padding:0 clamp(14px,4vw,40px) 64px;
+    /* An atmospheric ground: an ember aurora top-left, a cool slate
+       counter-glow top-right, a faint accent pool at the bottom, and a
+       vignette that darkens the corners so the content reads as lit. */
     background-image:
-      radial-gradient(1200px 680px at 4% -12%, rgba(var(--accent-rgb),.16), transparent 56%),
-      radial-gradient(980px 560px at 100% -4%, rgba(120,140,255,.05), transparent 54%),
-      radial-gradient(820px 820px at 50% 120%, rgba(var(--accent-rgb),.07), transparent 60%),
-      radial-gradient(1400px 900px at 50% 40%, transparent 62%, rgba(0,0,0,.42)),
-      linear-gradient(180deg, rgba(255,255,255,.02), transparent 26%);
+      radial-gradient(1100px 640px at 3% -14%, rgba(var(--accent-rgb),.15), transparent 56%),
+      radial-gradient(900px 520px at 102% -6%, rgba(96,132,255,.06), transparent 54%),
+      radial-gradient(900px 900px at 50% 118%, rgba(var(--accent-rgb),.06), transparent 62%),
+      radial-gradient(1400px 900px at 50% 40%, transparent 62%, rgba(0,0,0,.45));
     background-attachment:fixed;
   }
-  .wrap{max-width:1200px;margin:0 auto;position:relative;z-index:0}
-  /* The starfield sits at z-index:-1 so it paints above the body's radial glow
-     but behind everything in .wrap. .wrap is given its own stacking context
-     (position/z-index above) so no positioned card can ever fall behind it. */
+  .wrap{max-width:1160px;margin:0 auto;position:relative;z-index:0;
+    padding-top:20px}
+  /* The starfield paints above the body's glow, below everything in .wrap. */
   #starfield{position:fixed;inset:0;z-index:-1;pointer-events:none;display:block}
 
-  /* ---------- boot / loading screen ----------
-     Covers everything until the first read resolves. Opaque, so neither the
-     starfield nor the half-filled panel shows through while it is up; both are
-     held at opacity 0 until <body> gains .loaded, then they fade in as the boot
-     screen fades out. */
+  /* ---------- boot screen ----------
+     Opaque, so neither the starfield nor the half-filled panel shows through.
+     Both are held at opacity 0 until <body> gains .loaded. */
   #boot{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:2px;
-    background:radial-gradient(1100px 620px at 50% 30%,rgba(var(--accent-rgb),.08),transparent 60%),var(--bg);
-    transition:opacity .55s ease,visibility .55s ease}
+    align-items:center;justify-content:center;gap:14px;
+    background:radial-gradient(1000px 600px at 50% 30%,rgba(var(--accent-rgb),.08),transparent 60%),var(--bg);
+    transition:opacity .5s ease,visibility .5s ease}
   #boot.gone{opacity:0;visibility:hidden;pointer-events:none}
-  .boot-stage{display:flex;flex-direction:column;align-items:center;position:relative;z-index:0}
-  .boot-title{margin-top:6px;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--txt)}
-  .boot-sub{font-size:13px;color:var(--muted)}
+  .boot-mark{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
+    box-shadow:0 14px 36px rgba(var(--accent-rgb),.4),inset 0 1px 0 rgba(255,255,255,.4);
+    animation:boot-pulse 1.6s var(--ease-out) infinite}
+  .boot-mark .ic{width:30px;height:30px}
+  .boot-bar{width:150px;height:3px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.08)}
+  .boot-bar::after{content:"";display:block;height:100%;width:40%;border-radius:3px;
+    background:var(--accent);animation:boot-slide 1.1s var(--ease-out) infinite}
+  .boot-title{font-size:19px;font-weight:700;letter-spacing:-.02em}
+  .boot-sub{font-size:12.5px;color:var(--muted)}
+  @keyframes boot-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @keyframes boot-slide{0%{transform:translateX(-110%)}100%{transform:translateX(380%)}}
   body:not(.loaded) .wrap{opacity:0;pointer-events:none}
   body:not(.loaded) #starfield{opacity:0}
   body:not(.loaded){overflow:hidden}
-  .wrap{transition:opacity .6s ease .05s}
+  .wrap{transition:opacity .55s ease .05s}
   #starfield{transition:opacity .9s ease}
 
-  /* The loader itself — a faithful port of the source's styled-components CSS:
-     the server stack hovers (rebote) over a pulsing shadow (opacidad) with a
-     couple of strobing LEDs. */
-  /* The shadow sits behind and beneath the stack (z-index:-1, pulled up under
-     it), so the hovering server reads as resting on it rather than beside it. */
-  .SevMini{position:relative;z-index:1;animation:rebote 4s infinite ease-in-out}
-  .Ghost{position:relative;z-index:-1;transform:translate(0,-25px);animation:opacidad 4s infinite ease-in-out}
-  #strobe_led1{animation:estroboscopico .5s infinite}
-  #strobe_color1{animation:estroboscopico2 .8s infinite}
-  #strobe_color3{animation:estroboscopico1 .8s infinite;animation-delay:3s}
-  @keyframes opacidad{0%{opacity:1;scale:1}50%{opacity:.5;scale:.9}100%{opacity:1;scale:1}}
-  @keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  @keyframes estroboscopico{0%{opacity:1}50%{opacity:0}51%{opacity:1}100%{opacity:1}}
-  @keyframes estroboscopico1{0%,50%,100%{fill:rgb(255,95,74)}25%,75%{fill:rgb(16,53,115)}}
-  @keyframes estroboscopico2{0%,50%,100%{fill:#17e300}25%,75%{fill:#17e300b4}}
-  @media (prefers-reduced-motion:reduce){
-    .Ghost,.SevMini,#strobe_led1,#strobe_color1,#strobe_color3{animation:none}
-    #boot,.wrap,#starfield{transition:none}
-  }
-
-  .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-  button{font-family:inherit;touch-action:manipulation}
-  :focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:10px}
-  /* Elevation scale for depth: a layered ground shadow plus the inset rim of
-     light along the top edge, which is what makes every glass surface read as a
-     lit pane rather than a flat tinted box. One rule, so the whole panel shares
-     the same physics of depth. */
-  header,.meter,.pill,.tun{box-shadow:var(--sh-1), inset 0 1px 0 var(--glow)}
-  .meter:hover,.tun:hover{box-shadow:var(--sh-2), inset 0 1px 0 var(--glow)}
-  ::selection{background:rgba(var(--accent-rgb),.35)}
-  /* Secondary "glass" controls all catch the same hairline of light on their top
-     edge, so buttons across every section read as one material. */
-  .btn-ghost,.logbtn,.menubtn,.iconbtn,.close,.btn-sm,.updpill,.logout,.helpq,.typecard{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-  /* Text fields sit slightly recessed — an inset shadow reads as a well the
-     value is typed into, the counterpart to the raised buttons above. */
-  .modal input,.modal textarea,.sel,.logfilter,.thresholds input,.et-proxy input{box-shadow:inset 0 1px 3px rgba(0,0,0,.28)}
-  .modal input:focus,.modal textarea:focus,.sel:focus{box-shadow:inset 0 1px 3px rgba(0,0,0,.2),0 0 0 4px rgba(var(--accent-rgb),.2)}
-
-  /* ---------- header ---------- */
-  header{
-    /* Anchors the menu panel — and note the animation below: an element with a
-       filled animation makes its own stacking context, so the menu's z-index
-       only ever counted inside this header. The cards come later in the
-       document and are positioned too, which put them in front of a menu that
-       was, by its own numbers, far above them. Raising the header itself is
-       what actually decides it. */
-    position:relative;z-index:1;
-    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-    padding:16px 20px;margin-bottom:22px;
-    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%),var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
-    backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);
-    animation:rise var(--t-rise) var(--ease-out) both;
-  }
-  .brand{display:flex;align-items:center;gap:12px}
-  .mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
-    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
-    box-shadow:0 8px 22px rgba(var(--accent-rgb),.45),inset 0 1px 0 rgba(255,255,255,.4)}
-  .mark .ic{width:24px;height:24px;stroke-width:2}
-  .brand h1{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1}
-  .brand small{color:var(--muted);font-size:12px}
-  .hostmeta{display:flex;gap:20px;flex-wrap:wrap;margin-left:6px}
-  .hm{font-size:12px;color:var(--muted)}
-  .hm b{display:block;color:var(--txt);font-size:13px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  /* ---------- header ----------
+     Brand, the live host line, the update pill and the menu button — nothing
+     else. Every fact about the machine lives in the menu. */
+  header{display:flex;align-items:center;gap:14px;padding:14px 18px;
+    background:rgba(255,255,255,.03);border:1px solid var(--stroke);
+    border-radius:var(--radius);box-shadow:var(--sh-1);
+    backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .mark{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
+    box-shadow:0 8px 20px rgba(var(--accent-rgb),.38),inset 0 1px 0 rgba(255,255,255,.38)}
+  .brand .mark .ic{width:21px;height:21px}
+  .brand h1{font-size:17.5px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44vw;
+    direction:ltr;unicode-bidi:plaintext;text-align:start}
   .spacer{flex:1}
-
-  /* ---------- header menu ----------
-     The header used to end in three icon buttons that were only tellable apart
-     by their tooltip. One labelled button opens everything instead, which also
-     leaves room to grow: a fourth destination is a row here, not another
-     unlabelled glyph competing for the same strip. */
-  .menubtn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;
-    padding:0 15px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--txt);
-    background:rgba(255,255,255,.05);border:1px solid var(--stroke);transition:.22s}
-  .menubtn:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.34);color:var(--red-soft)}
-  .menubtn[aria-expanded="true"]{background:rgba(var(--accent-rgb),.2);border-color:rgba(var(--accent-rgb),.4);color:var(--red-soft)}
+  .updpill{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;
+    border-radius:999px;border:1px solid rgba(var(--accent-rgb),.45);
+    background:var(--accent-wash);color:var(--red-soft);
+    font:650 12px inherit;cursor:pointer;transition:var(--t-ui)}
+  .updpill:hover{background:rgba(var(--accent-rgb),.22);transform:translateY(-1px)}
+  .updpill .ic{width:15px;height:15px}
+  .menubtn{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:38px;
+    padding:0 15px;border-radius:12px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);color:var(--txt);font:650 13px inherit;cursor:pointer;
+    transition:var(--t-ui)}
+  .menubtn:hover{background:var(--card-hi);border-color:rgba(255,255,255,.16)}
   .menubtn .ic{width:17px;height:17px}
+  .notif{position:absolute;top:-5px;inset-inline-end:-5px;min-width:17px;height:17px;padding:0 4px;
+    border-radius:9px;background:var(--amber);color:#141414;
+    font:750 10.5px/17px inherit;text-align:center;
+    box-shadow:0 0 0 2px var(--bg),0 0 10px rgba(255,159,10,.6)}
 
-  /* The menu carries its own surface rather than --card.
-     --card is rgba(255,255,255,.045) — near enough to transparent that it reads
-     as a tint on whatever is behind it. That is right for a panel sitting in
-     the page: it is one surface among many, and the background showing through
-     is the background of the page. A menu floats over the tunnel cards, so the
-     same value left card borders and status text running straight through the
-     labels, and a blur alone cannot fix that — blurring high-contrast content
-     still leaves its brightness.
-     So: an opaque surface of its own, with the blur kept for the little that
-     does come through at the edges. */
-  .menu{position:fixed;z-index:55;min-width:300px;max-width:min(340px,calc(100vw - 24px));padding:14px;
-    max-height:calc(100dvh - 90px);overflow-y:auto;
-    background:rgba(24,24,27,.97);border:1px solid rgba(255,255,255,.14);border-radius:18px;
-    box-shadow:0 16px 48px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.10);
+  /* ---------- menu ----------
+     Fixed to the viewport, not anchored to the button: the header carries a
+     backdrop-filter, and a filtered element becomes the containing block for
+     position:fixed descendants — measuring here keeps the menu out of that
+     trap. The surface is opaque (not --card): the menu floats over the
+     tunnel cards, and a translucent fill lets their text run through the
+     labels. The blur is kept for the edges. */
+  .menu{position:fixed;z-index:55;min-width:300px;max-width:min(340px,calc(100vw - 24px));
+    padding:14px;max-height:calc(100dvh - 90px);overflow-y:auto;
+    background:rgba(22,22,27,.97);border:1px solid rgba(255,255,255,.14);border-radius:16px;
+    box-shadow:0 16px 48px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);
     backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
   .menu[hidden]{display:none}
-  .menu::-webkit-scrollbar{width:8px}.menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
-
-  /* The whole panel is a profile card in the source's shape: an identity header,
-     the machine's facts in a tidy grid, then the destinations as rows that
-     reveal a chevron on hover, and a log-out in the danger colour. Its children
-     stagger in on open — the CSS echo of the source's staggerChildren. */
-  @keyframes mp-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-  .menu:not([hidden]) > *{animation:mp-in .34s var(--ease-out) both}
+  .menu::-webkit-scrollbar{width:8px}
+  .menu::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+  .menuscrim{position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.45);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .menuscrim[hidden]{display:none}
+  /* The profile card: identity, the machine's facts, then destinations. */
+  @keyframes mp-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .menu:not([hidden]) > *{animation:mp-in .3s var(--ease-out) both}
   .menu:not([hidden]) > *:nth-child(1){animation-delay:.02s}
-  .menu:not([hidden]) > *:nth-child(2){animation-delay:.06s}
-  .menu:not([hidden]) > *:nth-child(3){animation-delay:.10s}
-  .menu:not([hidden]) > *:nth-child(4){animation-delay:.14s}
-  .menu:not([hidden]) > *:nth-child(5){animation-delay:.18s}
-  .menu:not([hidden]) > *:nth-child(6){animation-delay:.22s}
-  .menu:not([hidden]) > *:nth-child(7){animation-delay:.26s}
-  .menu:not([hidden]) > *:nth-child(8){animation-delay:.30s}
-  .menu:not([hidden]) > *:nth-child(9){animation-delay:.34s}
-
-  /* Identity header — the server as the "profile": accent mark, hostname, and a
-     one-line subtitle (OS · location), all filled from the live values on open. */
+  .menu:not([hidden]) > *:nth-child(2){animation-delay:.05s}
+  .menu:not([hidden]) > *:nth-child(3){animation-delay:.08s}
+  .menu:not([hidden]) > *:nth-child(4){animation-delay:.11s}
+  .menu:not([hidden]) > *:nth-child(5){animation-delay:.14s}
+  .menu:not([hidden]) > *:nth-child(6){animation-delay:.17s}
+  .menu:not([hidden]) > *:nth-child(7){animation-delay:.2s}
+  .menu:not([hidden]) > *:nth-child(8){animation-delay:.23s}
+  .menu:not([hidden]) > *:nth-child(9){animation-delay:.26s}
   .mp-head{display:flex;align-items:center;gap:12px;padding:4px 4px 2px}
-  .mp-avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;
-    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
-    box-shadow:0 8px 22px rgba(var(--accent-rgb),.45),inset 0 1px 0 rgba(255,255,255,.4)}
+  .mp-avatar{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
+    box-shadow:0 8px 22px rgba(var(--accent-rgb),.42),inset 0 1px 0 rgba(255,255,255,.4)}
   .mp-avatar .ic{width:24px;height:24px}
   .mp-id{min-width:0;display:flex;flex-direction:column}
-  .mp-name{font-size:16px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mp-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mp-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mp-hr{height:1px;margin:12px 2px;background:rgba(255,255,255,.1)}
-
-  /* Facts — read-only machine details in a compact, tidy grid. */
+  .mp-hr{height:1px;margin:12px 2px;background:var(--hair)}
   .mp-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .mp-fact{min-width:0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);
-    border:1px solid rgba(255,255,255,.05)}
+  .mp-fact{min-width:0;padding:8px 10px;border-radius:10px;
+    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
   .mp-fact.full{grid-column:1/-1}
-  .mp-fact .k{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  .mp-fact b{display:block;font-size:12.5px;font-weight:600;color:var(--txt);margin-top:2px;
+  .mp-fact .k{display:block;font-size:9.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em}
+  .mp-fact b{display:block;font-size:12.5px;font-weight:600;margin-top:2px;
     font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mp-fact .sub{display:block;font-style:normal;font-size:9.5px;font-weight:600;color:var(--amber);margin-top:1px}
-
-  /* Destinations — rows in the source's style: icon, label, a chevron that
-     appears on hover. */
+  .mp-fact .sub{display:block;font-style:normal;font-size:9.5px;font-weight:600;
+    color:var(--amber);margin-top:1px}
   .menuitem{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 12px;
     border:0;border-radius:10px;background:none;color:var(--muted);font-size:13.5px;font-weight:600;
-    cursor:pointer;text-align:left;transition:.16s;font-family:inherit}
-  .menuitem:hover{background:rgba(var(--accent-rgb),.14);color:var(--red-soft)}
+    cursor:pointer;text-align:start;transition:var(--t-ui);font-family:inherit;text-decoration:none}
+  .menuitem:hover{background:var(--accent-wash);color:var(--red-soft)}
   .menuitem .ic{width:18px;height:18px;flex:none;color:currentColor}
   .menuitem .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .menuitem .chev{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:2;
-    stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .16s,transform .16s}
-  .menuitem:hover .chev{opacity:1;transform:translateX(2px)}
-  .menuitem.mp-logout{color:var(--red-soft);margin-top:6px}
-  .menuitem.mp-logout:hover{background:rgba(255,69,58,.14);color:#ff6b60}
-  .menucount{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
-    background:rgba(var(--accent-rgb),.2);color:var(--red-soft)}
-  .accentrow{display:flex;gap:8px;align-items:center}
-  .accentname{font-size:12px;color:var(--muted);min-width:76px;text-align:right}
-  .swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;
-    padding:0;transition:transform .15s,border-color .15s;position:relative}
-  .swatch:hover{transform:scale(1.15)}
-  .swatch[aria-pressed="true"]{border-color:#fff;transform:scale(1.1)}
+  .menuitem .chev{width:15px;height:15px;flex:none;opacity:.4;transition:transform .18s ease}
+  .menuitem:hover .chev{opacity:.9;transform:translateX(2px)}
+  [dir="rtl"] .menuitem:hover .chev{transform:translateX(-2px)}
+  .menucount{min-width:20px;height:18px;padding:0 6px;border-radius:9px;
+    background:var(--accent-wash);color:var(--red-soft);font:750 11px/18px inherit;text-align:center}
+  .ghstars{display:inline-flex;align-items:center;gap:4px;color:var(--amber);font-size:11.5px}
+  .ghstars .ic{width:13px;height:13px}
+  .mp-logout{color:var(--red-soft);margin-top:4px}
+  .mp-logout:hover{background:rgba(var(--accent-rgb),.16)}
 
-  .menusep{height:1px;margin:6px 8px;background:rgba(255,255,255,.12)}
-  a.menuitem{text-decoration:none}
-  .ghstars{display:inline-flex;align-items:center;gap:4px;
-    font-size:11.5px;font-weight:700;color:var(--muted);
-    padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.06);
-    border:1px solid var(--stroke)}
-  .ghstars .ic{width:12px;height:12px;fill:currentColor;stroke:none}
-  a.menuitem:hover .ghstars{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.3)}
-  .menuscrim{position:fixed;inset:0;z-index:54}
-  .menuscrim[hidden]{display:none}
-  .logout{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:12px;
-    font-size:13px;font-weight:600;cursor:pointer;
-    background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3);color:var(--red-soft);transition:.22s}
-  .logout:hover{background:rgba(var(--accent-rgb),.22);transform:translateY(-1px)}
-  .iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;
-    background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--txt);transition:.22s}
-  .iconbtn:hover{background:rgba(255,255,255,.1);transform:translateY(-1px);color:var(--red-soft)}
-  .iconbtn .ic{width:20px;height:20px}
+  /* ---------- notices ---------- */
+  .warnbar{display:flex;align-items:flex-start;gap:11px;margin-top:14px;padding:13px 16px;
+    border-radius:14px;border:1px solid rgba(255,159,10,.4);
+    background:rgba(255,159,10,.09);color:var(--txt);font-size:13px;line-height:1.55}
+  .warnbar .ic{width:19px;height:19px;flex:none;color:var(--amber);margin-top:1px}
+  .warnbar code{direction:ltr;unicode-bidi:plaintext;font-family:ui-monospace,Menlo,monospace;
+    font-size:12px;background:rgba(0,0,0,.3);padding:1px 6px;border-radius:6px}
+  .updbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 16px;
+    border-radius:14px;border:1px solid rgba(var(--accent-rgb),.4);
+    background:var(--accent-wash);font-size:13px;line-height:1.5}
+  .updbar .ic{width:19px;height:19px;flex:none;color:var(--red-soft)}
+  .updbar span{flex:1;min-width:0}
+  .updbar .note{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 
-  /* ---------- centered modal (settings) ---------- */
-  .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;
-    background:rgba(0,0,0,.55);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
-  .modal.on{opacity:1;pointer-events:auto}
-  .modal .box{width:min(92vw,400px);
-    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 26%),var(--bg2);
-    border:1px solid var(--stroke);border-radius:22px;
-    padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.10);transform:translateY(14px) scale(.98);transition:transform .3s var(--ease-out)}
-  .modal.on .box{transform:none}
-  .modal h3{font-size:17px;font-weight:700;margin-bottom:4px}
-  .modal p{font-size:12.5px;color:var(--muted);margin-bottom:18px}
-  .modal label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
-  .modal input{width:100%;padding:13px 15px;font-size:15px;color:var(--txt);background:rgba(255,255,255,.05);
-    border:1px solid var(--stroke);border-radius:12px;outline:none;transition:.2s;margin-bottom:14px}
-  .modal input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18)}
-  .modal textarea{width:100%;box-sizing:border-box;padding:12px 14px;font-size:12.5px;line-height:1.5;
-    color:var(--txt);background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:12px;
-    outline:none;transition:.2s;margin-bottom:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
-  .modal textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18)}
-  .modal .msg{font-size:12.5px;min-height:18px;margin-bottom:10px}
-  /* Matches the CLI, where a success line is bold white and only an error is
-     colored — green here would be a second meaning for the status color. */
-  .modal .msg.err{color:var(--red-soft)} .modal .msg.ok{color:var(--txt);font-weight:600}
-  .modal .actions{display:flex;gap:10px}
-  .modal .actions button{flex:1;min-height:46px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:.22s}
-  .btn-ghost{background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--txt)}
-  .btn-ghost:hover{background:rgba(255,255,255,.1)}
-  .btn-primary{background:linear-gradient(145deg,var(--red-soft),var(--red-deep));border:none;color:#fff;
-    box-shadow:0 8px 22px rgba(var(--accent-rgb),.38),inset 0 1px 0 rgba(255,255,255,.36)}
-  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(var(--accent-rgb),.5),inset 0 1px 0 rgba(255,255,255,.42)}
+  /* ---------- page scaffolding ---------- */
+  .pagehdr{display:flex;align-items:center;gap:10px;margin:26px 2px 16px}
+  .pagehdr h2{font-size:21px;font-weight:750;letter-spacing:-.02em}
+  .helpq{width:24px;height:24px;border-radius:50%;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);color:var(--muted);font:700 12px inherit;cursor:pointer;
+    transition:var(--t-ui)}
+  .helpq:hover{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.45)}
+  .sec{display:flex;align-items:center;gap:10px;margin:24px 2px 10px}
+  .sec h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .sec .count{min-width:24px;height:22px;padding:0 8px;border-radius:11px;
+    background:rgba(255,255,255,.07);color:var(--txt);font:700 12px/22px inherit;text-align:center}
+  .ccnote{margin:0 2px 14px;font-size:13px;color:var(--muted)}
+  .empty{padding:44px 20px;text-align:center;color:var(--muted);font-size:14px;
+    border:1px dashed rgba(255,255,255,.14);border-radius:var(--radius);
+    background:rgba(255,255,255,.02)}
+
+  /* ---------- buttons ---------- */
+  .btn-primary,.btn-ghost,.btn-sm{display:inline-flex;align-items:center;justify-content:center;
+    gap:7px;border-radius:12px;font-family:inherit;cursor:pointer;transition:var(--t-ui);
+    touch-action:manipulation;white-space:nowrap}
+  .btn-primary{min-height:44px;padding:0 20px;border:0;font-size:14px;font-weight:650;color:#fff;
+    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
+    box-shadow:0 10px 26px rgba(var(--accent-rgb),.34),inset 0 1px 0 rgba(255,255,255,.34)}
+  .btn-primary:hover{transform:translateY(-1px);
+    box-shadow:0 16px 36px rgba(var(--accent-rgb),.5),inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn-primary:active{transform:translateY(0) scale(.99)}
   .btn-primary:disabled{opacity:.55;cursor:default;transform:none}
-  /* Delete is the one irreversible action in a modal, so it carries the accent
-     as a warning rather than sitting neutral next to Close. */
-  .btn-ghost.dngr{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.35)}
+  .btn-ghost{min-height:40px;padding:0 16px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);color:var(--txt);font-size:13.5px;font-weight:600}
+  .btn-ghost:hover{background:var(--card-hi);border-color:rgba(255,255,255,.18)}
+  .btn-ghost.dngr{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.4)}
   .btn-ghost.dngr:hover{background:rgba(var(--accent-rgb),.14)}
-  .divider{height:1px;background:var(--stroke);margin:16px 0}
-  /* A brief floating confirmation for actions that leave no visible trace of
-     their own (restart, delete) — it fades itself out. */
-  .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));
-    transform:translateX(-50%) translateY(18px);background:var(--bg2);
-    border:1px solid var(--stroke);color:var(--txt);padding:12px 18px;border-radius:12px;
-    font-size:13px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;
-    pointer-events:none;transition:opacity .25s,transform .25s;z-index:120;max-width:88vw;text-align:center}
-  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-  .toast.err{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.4)}
-
-  .langrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .langrow label{margin:0;flex:none;font-size:13px;font-weight:600;color:var(--txt)}
-  .langrow .sel{margin:0;flex:1}
-
-  /* ---------- settings accordion ----------
-     A closed section is one row, so all five fit without scrolling and the
-     choice of where to go is made by reading five labels rather than by
-     scrolling past everything. */
-  /* The settings sections take the bouncy-accordion shape: large rounded cards
-     that spring open one at a time, the open one lifting to an accent edge. The
-     spring is a CSS overshoot easing rather than a physics spring, but reads the
-     same — the height and the chevron both bounce slightly past and settle. */
-  .acc{border:1px solid var(--stroke);border-radius:20px;margin-bottom:10px;overflow:hidden;
-    background:rgba(255,255,255,.02);transition:border-color .3s,background .3s}
-  .acc:has(.acch[aria-expanded="true"]){border-color:rgba(var(--accent-rgb),.32);background:rgba(var(--accent-rgb),.04)}
-  .acch{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:0 14px;
-    border:0;background:none;color:var(--txt);font-size:13.5px;font-weight:600;
-    cursor:pointer;text-align:left;transition:.16s}
-  .acch:hover{background:rgba(var(--accent-rgb),.1)}
-  .acch[aria-expanded="true"]{background:rgba(var(--accent-rgb),.12);color:var(--red-soft)}
-  .acch .ic{width:17px;height:17px;flex:none;color:var(--muted)}
-  .acch[aria-expanded="true"] .ic{color:var(--red-soft)}
-  /* A one-line summary of what is inside, so a closed section still says
-     enough to choose by. */
-  .accnote{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--muted);
-    text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .acch .chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .42s var(--ease-spring)}
-  .acch[aria-expanded="true"] .chev{transform:rotate(180deg);color:var(--red-soft)}
-  /* One vertical rhythm inside every drawer: the gap between rows equals the
-     padding above the first row and below the last, so the spacing reads as a
-     single measure top to bottom. Rows carry no margins of their own — the many
-     ad-hoc ones (inline and from .modal input/label/.msg) are neutralised here
-     so the flex gap is the only thing setting the spacing. */
-  .accb{display:flex;flex-direction:column;gap:12px;padding:12px 14px;border-top:1px solid var(--stroke);
-    overflow:hidden;transition:height .5s var(--ease-spring)}
-  .accb[hidden]{display:none}
-  .modal .accb > *{margin-top:0!important;margin-bottom:0!important}
-  @media (prefers-reduced-motion:reduce){ .accb{transition:none} .acch .chev{transition:none} }
-  /* Sub-headings inside a section — a plain bold label now, no divider rule, so
-     it sits on the same rhythm as every other row. */
-  .acclabel{font-size:12px;font-weight:600;color:var(--txt);margin:0;padding:0;border:0}
-  .upd{display:flex;align-items:center;gap:12px}
-  .upd .umsg{font-size:12.5px;color:var(--muted);flex:1}
-  .btn-sm{min-height:40px;padding:0 16px;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;flex:none;
-    background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.3);color:var(--red-soft);transition:.2s}
-  .btn-sm:hover{background:rgba(var(--accent-rgb),.24)}
+  .btn-sm{min-height:32px;padding:0 13px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);color:var(--txt);font-size:12.5px;font-weight:650}
+  .btn-sm:hover{background:var(--card-hi)}
   .btn-sm:disabled{opacity:.5;cursor:default}
-  .modal code{display:inline-block;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.06);
-    border:1px solid var(--stroke);font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--red-soft)}
-  .flag{font-size:17px;line-height:1}
-  .modal .box{max-height:88vh;overflow-y:auto}
-  .modal .hint{color:var(--muted2);font-weight:400}
-  .sel{width:100%;padding:12px 14px;font-size:14px;color:var(--txt);background:rgba(255,255,255,.05);
-    border:1px solid var(--stroke);border-radius:12px;outline:none;margin-bottom:14px;
-    -webkit-appearance:none;appearance:none;cursor:pointer}
-  .sel:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18)}
-  .sel option{background:var(--bg2);color:var(--txt)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .actions .btn-primary,.actions .btn-ghost{flex:1;min-width:110px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);border:0}
 
-  /* ---------- create-tunnel wizard ----------
-     The side of the tunnel is chosen first, as two cards rather than a dropdown:
-     a server and a client are not the same form with a field swapped — one
-     exposes ports and listens, the other dials out — so it reads as a step. The
-     hidden <select id="nt-role"> still carries the value every handler reads. */
-  .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-  .side{padding:18px 14px;border-radius:18px;cursor:pointer;text-align:center;transition:var(--t-ui);
-    background:rgba(255,255,255,.04);border:1px solid var(--stroke);color:var(--txt);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);animation:pop-in var(--t-pop) var(--ease-out) both}
-  .side:nth-child(2){animation-delay:.05s}
-  .side:hover{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.34);transform:translateY(-2px)}
-  .side[aria-pressed="true"]{background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.45);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 22px rgba(var(--accent-rgb),.18)}
-  .side .sflag{font-size:26px;line-height:1;display:block;margin-bottom:8px}
-  .side .st{font-size:14px;font-weight:700;display:block}
-  .side .sd{font-size:11.5px;color:var(--muted);display:block;margin-top:4px;line-height:1.5}
-  .side[aria-pressed="true"] .st{color:var(--red-soft)}
-  /* A field with a button welded to its right: the port dice, the token copy. */
-  .fjoin{display:flex;gap:8px;align-items:stretch;margin-bottom:14px}
-  .fjoin input{flex:1;min-width:0;margin-bottom:0}
-  .fjoin .btn-sm{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-  .fjoin .btn-sm .ic{width:15px;height:15px}
-  /* The transport's own one-line description, under the picker that chose it —
-     the same sentence the CLI prints beside each entry. */
-  .tdesc{font-size:11.5px;color:var(--muted2);line-height:1.5;margin:-8px 0 14px;min-height:1px;
-    transition:opacity var(--t-hover) ease}
-  /* The whole form body reveals once a side is chosen, sliding up into place. */
-  #nt-body{animation:rise var(--t-rise) var(--ease-out) both}
-  #nt-body[hidden]{display:none}
-  /* The advanced drawers' field layout: a tidy two-column grid, a full-width
-     row for the long ones, a section heading that breaks a long drawer into the
-     groups the CLI asks in, and a soft accent note box for the warnings that
-     belong before a group of questions. Reused by Fine Tune and Connection. */
-  .ftgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .ftgrid .frow.full,.ftgrid .ftsec,.ftgrid .ftnote{grid-column:1/-1}
-  .frow{display:flex;flex-direction:column;gap:6px;margin:0}
-  .frow > label{margin:0;font-size:12px;color:var(--muted)}
-  .frow input,.frow select{margin:0}
-  .ftsec{font-size:12px;font-weight:700;color:var(--txt);padding-top:8px;
-    border-top:1px solid var(--stroke);margin-top:4px}
-  .ftnote{font-size:11.5px;line-height:1.6;color:var(--muted2);
-    padding:9px 11px;border-radius:12px;background:rgba(var(--accent-rgb),.07);
-    border:1px solid rgba(var(--accent-rgb),.18);margin:0}
-  @media (max-width:520px){ .ftgrid{grid-template-columns:1fr} .sides{grid-template-columns:1fr} }
-  .toggles{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
-  /* Scoped to .modal as well, and not by accident: `.modal label` further up
-     sets display:block and outranks a bare `.tg`, so inside Settings every one
-     of these was laid out as a block. The switch then rendered as an inline box
-     with its sentence flowing after it — which is why the label sat under the
-     switch instead of beside it. Matching that selector's weight puts the row
-     back on one line, with the text centred against the switch however many
-     lines it wraps to. */
-  .tg,.modal .tg{display:flex;align-items:center;gap:10px;font-size:12.5px;
-    line-height:1.45;color:var(--txt);cursor:pointer;margin:0}
-  /* The tick options are switches now: a pill track with a thumb that slides to
-     the accent when on — the shadcn Switch, rebuilt on the checkbox itself so
-     the ids and their onchange handlers are untouched. */
-  .tg input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex:none;
-    width:40px;height:23px;margin:0;border-radius:999px;background:rgba(255,255,255,.16);
-    cursor:pointer;transition:background .2s}
-  .tg input[type="checkbox"]::before{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;
-    border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .2s}
-  .tg input[type="checkbox"]:checked{background:var(--accent)}
-  .tg input[type="checkbox"]:checked::before{transform:translateX(17px)}
-  .tg input[type="checkbox"]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-  [dir="rtl"] .tg input[type="checkbox"]::before{left:auto;right:2.5px}
-  [dir="rtl"] .tg input[type="checkbox"]:checked::before{transform:translateX(-17px)}
-  .thresholds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-  .thresholds label{font-size:11px;color:var(--muted);margin:0}
-  .thresholds input{margin-top:5px;margin-bottom:0;padding:9px 10px;font-size:13px}
-  /* Sign out lives at the bottom of Settings: it is the one irreversible thing
-     in here, so it should take deliberate effort to reach rather than sitting
-     next to everything else in the header. */
-
-  /* Support sits in the corner and stays there while the page scrolls — always
-     reachable, never in the way of the data. */
-  .supportfab{position:fixed;right:max(16px,env(safe-area-inset-right));
-    bottom:max(16px,env(safe-area-inset-bottom));z-index:50;
-    width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
-    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));border:none;color:#fff;
-    box-shadow:0 10px 28px rgba(var(--accent-rgb),.42),inset 0 1px 0 rgba(255,255,255,.35);
-    transition:transform .22s}
-  .supportfab:hover{transform:translateY(-2px) scale(1.05)}
-  .supportfab .ic{width:20px;height:20px}
-  .wallets{display:flex;flex-direction:column;gap:10px}
-  .wal{position:relative;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);
-    border:1px solid var(--stroke);cursor:pointer;transition:.2s}
-  .wal:hover{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.3)}
-  .wal.copied{background:rgba(var(--accent-rgb),.18);border-color:rgba(var(--accent-rgb),.45)}
-  .wal .wl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--txt);margin-bottom:4px}
-  .wal .waddr{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);word-break:break-all;padding-right:52px}
-  .wal .tip{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;color:var(--red-soft)}
-
-  /* ---------- monitor warning ---------- */
-  /* Amber, because amber already means "down" on this page. Shown only while
-     samantun-monitor is not running — the one failure that is otherwise
-     invisible: no watchdog restarts, no alerts, nothing visibly broken. */
-  .warnbar{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px;
-    border-radius:14px;font-size:12.5px;font-weight:600;color:var(--amber);
-    background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.3);
-    animation:rise var(--t-rise) var(--ease-out) both}
-  .warnbar .ic{width:16px;height:16px;flex:none}
-  .warnbar code{font-family:ui-monospace,Menlo,monospace;font-weight:400;font-size:11.5px;
-    padding:1px 6px;border-radius:6px;background:rgba(255,159,10,.14)}
-
-  /* Update banner: the accent rather than the warning amber, because a release
-     being available is not a fault — it still gets a full-width row, since the
-     header pill alone is easy to look past for weeks. */
-  .updbar{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px;
-    border-radius:14px;font-size:12.5px;font-weight:600;color:var(--red-soft);
-    background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.30);
-    animation:rise var(--t-rise) var(--ease-out) both}
-  .updbar .ic{width:16px;height:16px;flex:none}
-  .updbar b{font-family:ui-monospace,Menlo,monospace;font-size:12px}
-  .updbar .btn-sm{margin-left:auto;flex:none}
-  .updbar .note{font-weight:400;color:var(--muted)}
-
-  /* Update notice: same accent the CLI uses to mark its Update entry. */
-  .updpill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;
-    border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.22s;
-    background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-rgb),.32);color:var(--red-soft)}
-  .updpill:hover{background:rgba(var(--accent-rgb),.24);transform:translateY(-1px)}
-  .updpill .ic{width:15px;height:15px}
-
-  /* ---------- meters ---------- */
-  .grid-meters{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
-  .meter{
-    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%),var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
-    padding:20px 16px 16px;text-align:center;position:relative;overflow:hidden;
-    backdrop-filter:blur(20px);transition:transform .3s,background .3s,border-color .3s;
-    animation:rise var(--t-rise) var(--ease-out) both;
-  }
-  .meter:hover{transform:translateY(-4px);background:var(--card-hi);border-color:rgba(255,255,255,.16)}
-  .ring{width:112px;height:112px;margin:0 auto 10px;position:relative}
-  .ring svg{transform:rotate(-90deg)}
+  /* ---------- overview: meters + stats ---------- */
+  .grid-meters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .meter{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 14px;
+    background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
+    box-shadow:var(--sh-1);transition:var(--t-ui)}
+  .meter:hover{background:var(--card-hi);transform:translateY(-2px)}
+  .ring{position:relative;width:112px;height:112px}
+  .ring svg{width:112px;height:112px;transform:rotate(-90deg)}
   .ring .track{stroke:rgba(255,255,255,.07)}
-  /* The progress arc glows softly in the accent — the detail that turns a flat
-     gauge into a lit instrument. Rounded caps and a smooth spring on the sweep. */
-  .ring .bar{stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease-out),stroke .4s;
-    filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.5))}
+  .ring .bar{stroke-linecap:round;transition:stroke-dashoffset .7s var(--ease-out),stroke .3s ease}
   .ring .val{position:absolute;inset:0;display:grid;place-items:center;
-    font-size:25px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .ring .val span{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px;letter-spacing:.02em}
-  .meter .label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
-    letter-spacing:.03em;text-transform:uppercase}
-  .meter .label .ic{width:14px;height:14px}
-  .meter .detail{font-size:12px;color:var(--txt);margin-top:3px;font-variant-numeric:tabular-nums}
-
-  /* ---------- quick stats ---------- */
-  .grid-stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:26px}
-  .pill{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%),var(--card);border:1px solid var(--stroke);border-radius:16px;padding:14px 16px;
-    display:flex;align-items:center;gap:12px;backdrop-filter:blur(20px);transition:transform .25s,background .25s;
-    animation:rise var(--t-rise) var(--ease-out) both}
-  .pill:hover{transform:translateY(-3px);background:var(--card-hi)}
-  .pill .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--red-soft);
-    background:linear-gradient(145deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.10));
-    border:1px solid rgba(var(--accent-rgb),.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(var(--accent-rgb),.14)}
-  .pill .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-  .pill .v{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
-  /* A one-line note under a pill's value, for the case where the number is
-     correct but needs explaining — shown amber because it only appears when
-     something did not take effect. */
+    font-size:24px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .ring .val span{font-size:12px;font-weight:650;color:var(--muted);margin-left:1px}
+  [dir="rtl"] .ring .val span{margin-left:0;margin-right:1px}
+  .meter .label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;
+    text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .meter .label .ic{width:15px;height:15px}
+  .meter .detail{font-size:11.5px;color:var(--muted2);font-variant-numeric:tabular-nums;
+    text-align:center;min-height:15px}
+  .grid-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .pill{display:flex;align-items:center;gap:12px;padding:14px 16px;min-width:0;
+    background:var(--card);border:1px solid var(--stroke);border-radius:14px;
+    box-shadow:var(--sh-1);transition:var(--t-ui)}
+  .pill:hover{background:var(--card-hi)}
+  .pill .ico{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;
+    background:var(--accent-wash);color:var(--red-soft)}
+  .pill .ico .ic{width:19px;height:19px}
+  .pill .k{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted)}
+  .pill .v{font-size:16.5px;font-weight:750;letter-spacing:-.02em;margin-top:1px;
+    font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pill .sub{font-size:10.5px;font-weight:600;color:var(--amber);margin-top:2px;display:none}
 
-  /* ---------- section title ---------- */
-  .sec{display:flex;align-items:center;gap:10px;margin:6px 2px 14px}
-  .sec h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
-  .sec .count{font-size:12px;color:var(--red-soft);background:rgba(var(--accent-rgb),.12);
-    padding:3px 10px;border-radius:20px;border:1px solid rgba(var(--accent-rgb),.24);font-weight:700;
-    font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-
-  /* ---------- tunnels ---------- */
-  .grid-tun{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
-
-  /* ---------- pages (Overview / Control Center) ---------- */
-  .pagehdr{display:flex;align-items:center;gap:10px;margin:2px 2px 18px}
-  .pagehdr h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
-  .helpq{width:26px;height:26px;flex:none;border-radius:50%;border:1px solid var(--stroke);
-    background:rgba(255,255,255,.05);color:var(--muted);font:700 14px inherit;cursor:pointer;transition:.2s}
-  .helpq:hover{background:rgba(var(--accent-rgb),.16);color:var(--red-soft);border-color:rgba(var(--accent-rgb),.35)}
-  .sec h3{font-size:15px;font-weight:700;letter-spacing:-.01em}
-  .ccnote{font-size:12.5px;color:var(--muted);margin:-8px 2px 18px}
-  /* ---------- tunnel-type chooser ---------- */
-  .typegrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-  .typegrid .tc-group{grid-column:1/-1;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:6px 2px 0}
-  .typegrid .tc-group:first-child{margin-top:0}
-  .typecard{position:relative;text-align:start;padding:14px;border-radius:16px;border:1px solid var(--stroke);
-    background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;transition:.2s;font:inherit}
-  .typecard:hover{border-color:rgba(var(--accent-rgb),.4);background:rgba(var(--accent-rgb),.06);transform:translateY(-1px)}
-  .typecard .tc-name{font-size:14px;font-weight:700;margin-bottom:4px;padding-inline-end:52px}
-  .typecard .tc-desc{font-size:11.5px;color:var(--muted);line-height:1.45}
-  .typecard.soon{opacity:.8}
-  .tc-badge{position:absolute;top:10px;inset-inline-end:10px;font-size:9px;font-weight:700;letter-spacing:.03em;
-    padding:3px 7px;border-radius:999px;text-transform:uppercase}
-  .tc-badge.ready{background:rgba(var(--accent-rgb),.16);color:var(--red-soft);border:1px solid rgba(var(--accent-rgb),.3)}
-  .tc-badge.soon{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--stroke)}
-  /* ---------- tutorial + page help ---------- */
-  .tutbody{font-size:13.5px;line-height:1.7;color:var(--txt);max-height:60vh;overflow-y:auto}
-  .tutbody h4{font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--red-soft)}
-  .tutbody p{margin-bottom:10px;color:var(--muted)}
-  .tutbody ol,.tutbody ul{margin:0 0 10px;padding-inline-start:1.3em;color:var(--muted)}
-  .tutbody li{margin-bottom:6px}
-  .tutbody b{color:var(--txt)}
-  .tutbody code{background:rgba(255,255,255,.06);border:1px solid var(--stroke);border-radius:6px;padding:1px 6px;font-size:12px}
-  #phbody{font-size:13.5px;line-height:1.75;color:var(--muted)}
-  #phbody b{color:var(--txt)}
-  /* ---------- frp port-mapping rows ---------- */
-  .et-proxy{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .et-proxy .sel{margin:0;flex:none;width:auto;padding:9px 10px}
-  .et-proxy input{margin:0;padding:9px 10px;font-size:13px;min-width:0}
-  .et-proxy .etp-arrow{color:var(--muted);flex:none}
-  .et-proxy .etp-del{flex:none;background:none;border:1px solid var(--stroke);color:var(--muted);
-    border-radius:9px;width:34px;height:34px;cursor:pointer;transition:.2s}
-  .et-proxy .etp-del:hover{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.4)}
-  .tun{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%),var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
-    padding:18px;backdrop-filter:blur(20px);transition:transform .3s,background .3s,border-color .3s;
-    position:relative;overflow:hidden;animation:rise var(--t-rise) var(--ease-out) both}
-  /* Status is carried by a ring around the whole card, drawn inside its edge,
-     rather than a bar down one side. The same three pixels say the same thing
-     and now describe the card they belong to.
-
-     It breathes on the dot's rhythm — identical duration and identical keyframe
-     stops — so the two read as one signal rather than two things blinking near
-     each other. Sharing the numbers is what keeps them in phase; they start
-     together because the card and its dot are painted together. */
-  .tun::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-    border:3px solid var(--muted2);transition:border-color .3s;z-index:1}
-  .tun.online::before{border-color:var(--green);animation:ring-on 1.8s infinite}
-  .tun.offline::before{border-color:var(--amber);animation:ring-off 1.8s infinite}
-  .tun.stopped::before{border-color:var(--red)}
+  /* ---------- tunnel cards ---------- */
+  .grid-tun{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .tun{position:relative;overflow:hidden;padding:15px 16px 13px;
+    background:var(--card);border:1px solid var(--stroke);border-radius:var(--radius);
+    box-shadow:var(--sh-1);transition:var(--t-ui)}
+  .tun:hover{background:var(--card-hi);transform:translateY(-2px);border-color:rgba(255,255,255,.15)}
+  /* The status rail down the inline start edge — green only when the tunnel
+     is up, amber when it is down, quiet grey when stopped. */
+  .tun::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;
+    background:rgba(255,255,255,.16)}
+  .tun.online::before{background:var(--green);animation:ring-on 1.8s infinite}
+  .tun.offline::before{background:var(--amber);animation:ring-off 1.8s infinite}
   @keyframes ring-on{0%{box-shadow:inset 0 0 0 0 rgba(48,209,88,.5)}70%{box-shadow:inset 0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:inset 0 0 0 0 rgba(48,209,88,0)}}
-  @keyframes ring-off{0%{box-shadow:inset 0 0 0 0 rgba(255,159,10,.5)}70%{box-shadow:inset 0 0 0 8px rgba(255,159,10,0)}100%{box-shadow:inset 0 0 0 0 rgba(255,159,10,0)}}
-  .tun:hover{transform:translateY(-4px);background:var(--card-hi);border-color:rgba(255,255,255,.16)}
-  .tun .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .tun .name{font-size:16px;font-weight:700;letter-spacing:-.01em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* Traffic on one line. The glyphs are quiet because they are labels; the
-     figures carry the meaning, so they take the brightest value on the card. */
-  .trafline{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
-    font-variant-numeric:tabular-nums}
-  .trafline i{font-style:normal;color:var(--muted);font-size:12px}
-  .trafline b{color:#fff;font-weight:600;margin-right:6px}
-  .trafline b:last-child{margin-right:0}
-
-  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  @keyframes ring-off{0%{box-shadow:inset 0 0 0 0 rgba(255,159,10,.45)}70%{box-shadow:inset 0 0 0 8px rgba(255,159,10,0)}100%{box-shadow:inset 0 0 0 0 rgba(255,159,10,0)}}
+  .tun .top{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;background:rgba(255,255,255,.28)}
   .dot.online{background:var(--green);animation:pulse 1.8s infinite}
   .dot.offline{background:var(--amber);animation:pulse-a 1.8s infinite}
-  .dot.stopped{background:var(--red)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
-  @keyframes pulse-a{0%{box-shadow:0 0 0 0 rgba(255,159,10,.55)}70%{box-shadow:0 0 0 8px rgba(255,159,10,0)}100%{box-shadow:0 0 0 0 rgba(255,159,10,0)}}
-  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px;
-    letter-spacing:.02em;background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--txt);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-  .badge .ic{width:12px;height:12px}
-  .badge.role{background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.28);color:var(--red-soft)}
-  .badge.bot{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.26);color:var(--red-soft)}
+  @keyframes pulse-a{0%{box-shadow:0 0 0 0 rgba(255,159,10,.5)}70%{box-shadow:0 0 0 8px rgba(255,159,10,0)}100%{box-shadow:0 0 0 0 rgba(255,159,10,0)}}
+  .tun .flag{font-size:15px;line-height:1;flex:none}
+  .tun .name{flex:1;min-width:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;gap:4px;flex:none;height:20px;padding:0 8px;
+    border-radius:7px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--muted)}
   .badge.online{background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.3);color:var(--green)}
   .badge.offline{background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.3);color:var(--amber)}
-  .badge.stopped{background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.3);color:var(--red-soft)}
-  .rows{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:14px}
-  .r .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-  .r .v{font-size:13px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .r.full{grid-column:1/-1}
-  .ping.good{color:var(--green)} .ping.mid{color:var(--amber)} .ping.bad{color:var(--red)}
-  .cardbtns{display:flex;gap:8px}
-  .logbtn{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:44px;
-    border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;
-    background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--txt);transition:.22s}
-  .logbtn:hover{background:rgba(var(--accent-rgb),.15);border-color:rgba(var(--accent-rgb),.35);color:var(--red-soft)}
-
-  /* Details modal: the numbers worth a look but not worth card space —
-     the cards stay cut back to what you actually read. */
-  .dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:6px}
-  .dsec{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
-    margin:14px 0 10px;padding-top:14px;border-top:1px solid var(--stroke)}
-  /* A section heading may carry an icon; keep it on the baseline of the text. */
-  .dsec .ic{vertical-align:-1px;margin-right:5px}
-
-  /* Sparkline: download carries the accent, upload stays quiet — identity by
-     position and label, never by hue alone (the ↓/↑ labels sit right beside). */
-  .spark{margin-top:4px}
+  .badge.bot{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.35);
+    background:rgba(var(--accent-rgb),.1)}
+  .badge.bot .ic{width:12px;height:12px}
+  .tun .rows{display:flex;flex-direction:column;gap:6px}
+  .tun .r{display:flex;align-items:baseline;gap:10px;font-size:12.5px;min-width:0}
+  .tun .r.full{display:block}
+  .tun .k{flex:none;color:var(--muted);font-size:11px;font-weight:650;
+    text-transform:uppercase;letter-spacing:.05em;min-width:74px}
+  .tun .v{flex:1;min-width:0;text-align:end;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+  .tun .r.full .k{display:inline;margin-inline-end:8px}
+  .tun .r.full .v{display:inline;text-align:start}
+  .ping.good{color:var(--green)} .ping.mid{color:var(--amber)} .ping.bad{color:var(--red-soft)}
+  .trafrow{margin-top:4px;padding-top:9px;border-top:1px solid var(--hair)}
+  .trafline{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;
+    font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext;
+    justify-content:flex-start}
+  [dir="rtl"] .trafline{justify-content:flex-start}
+  .trafline i{font-style:normal;color:var(--muted);font-weight:650}
+  .trafline b{font-weight:700;margin-inline-end:6px}
+  .spark{margin-top:7px}
   .spark svg{width:100%;height:34px;display:block}
+  .sparkbig svg{height:72px}
   .spark .sl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);
     margin-top:3px;font-variant-numeric:tabular-nums}
-  .spark .sl b{color:var(--txt);font-weight:600}
-  .sparkbig svg{height:72px}
+  .spark .sl b{color:var(--txt);font-weight:650}
+  .peerrow{margin-top:7px;padding-top:8px;border-top:1px solid var(--hair);font-size:11.5px;
+    color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cardbtns{display:flex;gap:8px;margin-top:12px}
+  .logbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:34px;border-radius:10px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);color:var(--muted);font:650 12.5px inherit;cursor:pointer;
+    transition:var(--t-ui)}
+  .logbtn:hover{background:var(--card-hi);color:var(--txt)}
+  .logbtn .ic{width:14px;height:14px}
 
-  /* Health check list */
-  /* Health rows borrow the accordion's card language: each check is its own
-     rounded tile that warms to the accent on hover, rather than a divider list. */
-  .hc-item{display:flex;align-items:baseline;gap:9px;padding:11px 13px;margin-bottom:8px;
-    border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
-    transition:border-color .2s,background .2s}
-  .hc-item:last-child{margin-bottom:0}
-  .hc-item:hover{border-color:rgba(var(--accent-rgb),.22);background:rgba(255,255,255,.05)}
-  .hc-mark{flex:none;width:16px;text-align:center;font-weight:700;font-size:13px}
-  .hc-mark.ok{color:var(--txt)} .hc-mark.warn{color:var(--amber)}
-  .hc-mark.fail{color:var(--red-soft)} .hc-mark.info{color:var(--muted)}
-  .hc-name{font-size:12.5px;font-weight:600;flex:none}
-  .hc-detail{font-size:12px;color:var(--muted);flex:1;min-width:0;overflow-wrap:anywhere}
-  .hc-fix{font-size:11.5px;color:var(--amber);margin:2px 0 0 25px}
+  /* ---------- modals ---------- */
+  .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+  .modal.on{opacity:1;visibility:visible}
+  .modal .box{width:min(94vw,560px);max-height:calc(100dvh - 40px);overflow-y:auto;
+    padding:24px;border-radius:20px;background:var(--bg2);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.08);
+    transform:translateY(14px) scale(.98);transition:transform .3s var(--ease-spring)}
+  .modal.on .box{transform:none}
+  .modal .box::-webkit-scrollbar{width:9px}
+  .modal .box::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}
+  .modal h3{font-size:17.5px;font-weight:750;letter-spacing:-.02em;margin-bottom:6px}
+  .modal p{font-size:13px;line-height:1.65;color:var(--muted);margin-bottom:14px}
+  .modal .msg{font-size:12.5px;line-height:1.6;min-height:0;margin-top:8px;
+    word-break:break-word;white-space:pre-line}
+  .modal .msg:empty{display:none}
+  .modal .msg.err{color:var(--red-soft)} .modal .msg.ok{color:var(--txt);font-weight:600}
+  .modal label,.modal > .box > label{display:block;font-size:12.5px;font-weight:650;
+    color:var(--muted);margin:12px 0 6px}
+  .modal label .hint{font-weight:500;opacity:.75}
+  .modal input,.modal select,.modal textarea{width:100%;padding:11px 13px;border-radius:11px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.045);color:var(--txt);
+    font:14px inherit;outline:none;transition:var(--t-ui);direction:ltr;
+    unicode-bidi:plaintext;text-align:start}
+  .modal input::placeholder,.modal textarea::placeholder{color:#66666f}
+  .modal input:focus,.modal select:focus,.modal textarea:focus{
+    border-color:rgba(var(--accent-rgb),.6);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+  .modal textarea{resize:vertical;min-height:90px;font-family:ui-monospace,Menlo,monospace;
+    font-size:12.5px;line-height:1.5}
+  .modal select.sel{appearance:auto}
+  .modal .hint{display:block;font-size:11.5px;color:var(--muted2);line-height:1.55;margin-top:-4px}
+  .fjoin{display:flex;gap:8px;align-items:stretch}
+  .fjoin input{flex:1;min-width:0;margin:0}
+  .fjoin .btn-sm{flex:none}
+  .tdesc{font-size:12px;color:var(--muted);line-height:1.6;margin-top:7px}
+  .tg{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;
+    color:var(--txt);cursor:pointer;margin:8px 0}
+  .tg input[type=checkbox]{width:17px;height:17px;flex:none;margin-top:2px;accent-color:var(--accent);
+    cursor:pointer}
+  .toggles{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+  .thresholds{display:flex;gap:10px;margin-top:10px}
+  .thresholds label{flex:1;margin:0;font-size:11.5px}
+  .thresholds input{margin-top:5px;padding:8px 10px}
+  .upd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .upd .umsg{flex:1;min-width:160px;font-size:12.5px;color:var(--muted);line-height:1.55}
+  .upd label{margin:0;flex:none}
 
-  /* Alerts view */
-  .al-active{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-  .al-chip{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:8px;color:var(--amber);
-    background:rgba(255,159,10,.12);border:1px solid rgba(255,159,10,.3)}
-  .al-ev{padding:11px 13px;margin-bottom:8px;border-radius:14px;
-    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
-  .al-ev:last-child{margin-bottom:0}
-  .al-ev .t{font-size:10.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
-  .al-ev .m{font-size:12.5px;color:var(--txt);margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
-
-  .iconbtn{position:relative}
-  .iconbtn .notif{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;
-    background:var(--amber);box-shadow:0 0 8px rgba(255,159,10,.7)}
-
-  /* ---------- log drawer ---------- */
-  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:40;
-    opacity:0;pointer-events:none;transition:opacity .3s}
-  .scrim.on{opacity:1;pointer-events:auto}
-  .drawer{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:78dvh;
-    background:var(--bg2);border-top:1px solid var(--stroke);border-radius:24px 24px 0 0;
-    box-shadow:0 -20px 60px rgba(0,0,0,.6);transform:translateY(100%);transition:transform .4s var(--ease-out);
-    display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
-  .drawer.on{transform:translateY(0)}
-  .drawer .dh{position:relative;display:flex;align-items:center;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--stroke)}
-  .drawer .dh h3{font-size:15px;font-weight:700;flex:1}
-  .drawer .dh .grip{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:42px;height:5px;
-    border-radius:3px;background:rgba(255,255,255,.18)}
-  .close{width:40px;height:40px;border-radius:11px;border:1px solid var(--stroke);background:rgba(255,255,255,.05);
-    color:var(--txt);cursor:pointer;display:grid;place-items:center;transition:.2s}
-  .close:hover{background:rgba(var(--accent-rgb),.18);color:var(--red-soft)}
-  .logbox{flex:1;overflow:auto;padding:16px 22px;margin:0;
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.7;
-    color:#c7c7cc;white-space:pre-wrap;word-break:break-word}
-  .logbox .lg-err{color:var(--red-soft);font-weight:600}
-  .logbox .lg-warn{color:var(--amber)}
-  .logfilter{width:130px;padding:9px 12px;font-size:12.5px;color:var(--txt);
-    background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:10px;outline:none}
-  .logfilter:focus{border-color:var(--red)}
-  .logbox::-webkit-scrollbar{width:8px}.logbox::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
-
-  .starnever{display:block;margin:12px auto 0;padding:6px 10px;border:0;background:none;
-    color:var(--muted);font-size:11.5px;font-family:inherit;cursor:pointer;border-radius:8px}
-  .starnever:hover{color:var(--txt);background:rgba(255,255,255,.06)}
-
-  .empty{text-align:center;color:var(--muted);padding:50px 0;font-size:14px}
-  @keyframes rise{from{opacity:0;transform:translateY(18px)}}
-  /* A small pop for things that appear in place rather than sliding in — a
-     badge, a notice pill — so their arrival is felt without a slide. */
-  @keyframes pop-in{from{opacity:0;transform:scale(.9)}}
-  .updpill{animation:pop-in var(--t-pop) var(--ease-out) both}
-  /* The grids assemble with a short stagger — each card a beat behind the one
-     before it, so the page settles in a wave instead of all at once. The rise
-     itself is defined on the cards; only the delay is set here. */
-  .grid-meters .meter:nth-child(2){animation-delay:.05s}
-  .grid-meters .meter:nth-child(3){animation-delay:.10s}
-  .grid-meters .meter:nth-child(4){animation-delay:.15s}
-  .grid-stats .pill:nth-child(2){animation-delay:.05s}
-  .grid-stats .pill:nth-child(3){animation-delay:.10s}
-  .grid-stats .pill:nth-child(4){animation-delay:.15s}
-  .grid-tun .tun:nth-child(2){animation-delay:.06s}
-  .grid-tun .tun:nth-child(3){animation-delay:.12s}
-  .grid-tun .tun:nth-child(4){animation-delay:.18s}
-  .grid-tun .tun:nth-child(5){animation-delay:.24s}
-  .grid-tun .tun:nth-child(6){animation-delay:.30s}
-
-  /* ---------- right to left ----------
-     Almost nothing needs flipping by hand: the layout is flex and grid, which
-     mirror themselves once dir is set. What is listed here is the handful of
-     places that were written with a physical side — a margin-left used as
-     "push to the far end", a rotation, a hard-coded padding-right — and those
-     do not mirror on their own. */
-  [dir="rtl"] .menu{right:auto;left:0}
-  [dir="rtl"] .menubtn{margin-left:0;margin-right:auto}
-  [dir="rtl"] .accnote,[dir="rtl"] .menucount{margin-left:0;margin-right:auto;text-align:left}
-  [dir="rtl"] .menuitem,[dir="rtl"] .acch{text-align:right}
-  [dir="rtl"] .wal .waddr{padding-right:0;padding-left:52px}
-  [dir="rtl"] .updbar .btn-sm{margin-left:0;margin-right:auto}
-  /* Latin text inside a Persian page — addresses, tags, log lines, ports —
-     keeps its own direction, or "127.0.0.1:8080" is reordered on screen. */
-  [dir="rtl"] .hm b,[dir="rtl"] .waddr,[dir="rtl"] .logbox,[dir="rtl"] code,
-  [dir="rtl"] .updbar b,[dir="rtl"] #rtok{direction:ltr;text-align:left;unicode-bidi:plaintext}
-  [dir="rtl"] .logfilter{text-align:right}
-
-  /* ---------- narrow screens ----------
-     There were no breakpoints at all before this: the layout held together only
-     because everything in the header could wrap, which on a phone meant a
-     header several rows deep before any tunnel was visible. */
-  @media (max-width:720px){
-    .wrap{padding:14px}
-    header{gap:12px;padding:14px 16px}
-    .brand h1{font-size:17px}
-    /* The three facts share the width evenly rather than wrapping one per row. */
-    .hostmeta{gap:14px;width:100%;order:3;justify-content:space-between}
-    .hm{flex:1;min-width:0}
-    .hm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .spacer{display:none}
-    .menubtn{margin-left:auto}
-
-    /* The menu becomes a sheet across the top, over everything else. A dropdown
-       pinned to the button would open below the fold on a short screen. */
-    .menu{position:fixed;top:0!important;left:0!important;right:0!important;bottom:auto;z-index:55;
-      min-width:0;max-width:none;max-height:100dvh;overflow-y:auto;border-radius:0 0 18px 18px;
-      padding:calc(10px + env(safe-area-inset-top)) 10px 14px;
-      /* Covers most of the screen, so nothing is gained by letting the page
-         show through it at all. */
-      background:rgba(20,20,23,.99);
-      box-shadow:0 18px 50px rgba(0,0,0,.6)}
-    .menuscrim{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
-    .menuitem{min-height:50px;font-size:15px}
-    .menuitem .chev{opacity:1}
-  }
-  @media (max-width:420px){
-    .hostmeta{gap:10px}
-    .hm,.hm b{font-size:11.5px}
-  }
-  /* ---------- panel certificate ----------
-     Three cards, one chosen. Radios rather than a select: each option carries a
-     sentence of consequence that has to be read before choosing, and a select
-     hides two thirds of that behind a tap. */
+  /* ---------- settings ---------- */
+  .langrow{display:flex;align-items:center;gap:12px;padding:11px 13px;margin-bottom:10px;
+    border:1px solid var(--stroke);border-radius:13px;background:rgba(255,255,255,.025)}
+  .langrow label{margin:0;flex:none;font-size:13px;color:var(--txt);font-weight:650}
+  .langrow select.sel{flex:1;min-width:0;width:auto;padding:8px 11px;font-size:13px}
+  .accentrow{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+  .swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;
+    cursor:pointer;padding:0;transition:transform .16s var(--ease-out),border-color .16s ease;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+  .swatch:hover{transform:scale(1.14)}
+  .swatch[aria-pressed=true]{border-color:#fff;transform:scale(1.12)}
+  .accentname{font-size:12px;font-weight:650;color:var(--muted);min-width:52px;text-align:end}
+  .acc{border:1px solid var(--stroke);border-radius:14px;background:rgba(255,255,255,.022);
+    margin-bottom:10px;overflow:hidden}
+  .acch{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:0 14px;
+    border:0;background:none;color:var(--txt);font:650 13.5px inherit;text-align:start;
+    cursor:pointer;transition:var(--t-ui)}
+  .acch:hover{background:rgba(255,255,255,.04)}
+  .acch .ic{width:17px;height:17px;flex:none;color:var(--red-soft)}
+  .acch > span:first-of-type{flex:1;min-width:0}
+  .accnote{font-size:11.5px;font-weight:600;color:var(--muted);overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+  .acch .chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .3s var(--ease-out)}
+  .acch[aria-expanded=true] .chev{transform:rotate(180deg)}
+  .accb{overflow:hidden}
+  .accb[hidden]{display:none}
+  .accb > *{margin:0 14px}
+  .accb > :first-child{margin-top:2px}
+  .accb > :last-child{margin-bottom:14px}
+  .acclabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--muted);margin:16px 0 6px}
   .cert-now{font-size:12px;color:var(--muted);margin:0}
-  .cert-now b{color:var(--txt);font-weight:600}
-  .cert-now code{display:inline-block;margin:0;padding:2px 7px;border-radius:7px;
+  .cert-now b{color:var(--txt);font-weight:650}
+  .cert-now code{display:inline-block;padding:2px 7px;border-radius:7px;
     background:rgba(255,255,255,.06);font-size:11.5px;
     direction:ltr;unicode-bidi:plaintext;overflow-wrap:anywhere}
   .certopts{display:flex;flex-direction:column;gap:8px}
   .certopt{display:flex;align-items:flex-start;gap:11px;margin:0;padding:11px 13px;
-    border:1px solid var(--stroke);border-radius:14px;background:rgba(255,255,255,.02);
-    cursor:pointer;transition:border-color .2s,background .2s}
-  .certopt:has(input:checked){border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.07)}
-  .certopt:has(input:disabled){opacity:.5;cursor:not-allowed}
-  .certopt input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;
-    border:2px solid var(--muted2);border-radius:50%;cursor:inherit;transition:.18s}
-  .certopt input:checked{border-color:var(--accent);border-width:5px}
-  .certopt input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-  .co-t{min-width:0;display:flex;flex-direction:column;gap:2px}
-  .co-t b{font-size:13px;font-weight:600;color:var(--txt)}
-  .co-t i{font-style:normal;font-size:11.5px;line-height:1.5;color:var(--muted)}
+    border:1px solid var(--stroke);border-radius:13px;background:rgba(255,255,255,.02);
+    cursor:pointer;transition:var(--t-ui)}
+  .certopt:hover{background:rgba(255,255,255,.05)}
+  .certopt:has(input:checked){border-color:rgba(var(--accent-rgb),.55);
+    background:rgba(var(--accent-rgb),.07)}
+  .certopt input{width:auto;flex:none;margin-top:3px;accent-color:var(--accent)}
+  .certopt .co-t b{display:block;font-size:13px;font-weight:650;color:var(--txt)}
+  .certopt .co-t i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);
+    line-height:1.5;margin-top:3px}
 
-  /* ---------- install prompt ----------
-     A sheet that rises from the bottom on a phone or tablet, offering to add
-     the panel to the home screen. It sits above everything, including the menu
-     sheet, because it is dismissed before anything else is used. */
-  .pwa{position:fixed;left:0;right:0;bottom:0;z-index:120;
-    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
-    background:rgba(20,20,23,.99);border-top:1px solid var(--stroke);
-    border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55);
-    transform:translateY(110%);transition:transform .42s var(--ease-out)}
-  .pwa.on{transform:none}
+  /* ---------- type chooser + tutorials ---------- */
+  .typegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tc-group{grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--muted);margin-top:6px}
+  .typecard{position:relative;display:block;text-align:start;padding:14px;border-radius:14px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.03);color:var(--txt);
+    font-family:inherit;cursor:pointer;transition:var(--t-ui)}
+  .typecard:hover{background:var(--card-hi);border-color:rgba(var(--accent-rgb),.45);
+    transform:translateY(-2px)}
+  .typecard.soon{opacity:.55;cursor:default}
+  .typecard.soon:hover{transform:none;border-color:var(--stroke)}
+  .tc-badge{position:absolute;top:10px;inset-inline-end:10px;font-size:9.5px;font-weight:750;
+    text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:6px}
+  .tc-badge.ready{background:rgba(var(--accent-rgb),.16);color:var(--red-soft);border:1px solid rgba(var(--accent-rgb),.3)}
+  .tc-badge.soon{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--stroke)}
+  .tc-name{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+  .tc-desc{font-size:11.5px;color:var(--muted);line-height:1.55;padding-inline-end:44px}
+  .tutbody{font-size:13.5px;line-height:1.7;color:var(--muted);max-height:52vh;overflow-y:auto;
+    padding-inline-end:4px}
+  .tutbody h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--txt);margin:16px 0 7px}
+  .tutbody p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+  .tutbody ul,.tutbody ol{margin:0 0 10px;padding-inline-start:20px}
+  .tutbody li{margin-bottom:6px}
+  .tutbody b{color:var(--txt)}
+  .tutbody code{direction:ltr;unicode-bidi:plaintext;font-family:ui-monospace,Menlo,monospace;
+    font-size:12px;background:rgba(0,0,0,.32);padding:1px 6px;border-radius:6px}
+  .tutbody::-webkit-scrollbar{width:8px}
+  .tutbody::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+
+  /* ---------- sides wizard ---------- */
+  .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+  .side{display:flex;flex-direction:column;align-items:center;gap:5px;padding:15px 12px;
+    border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.025);
+    color:var(--txt);font-family:inherit;cursor:pointer;transition:var(--t-ui);text-align:center}
+  .side:hover{background:var(--card-hi)}
+  .side[aria-pressed=true]{border-color:rgba(var(--accent-rgb),.6);
+    background:rgba(var(--accent-rgb),.08);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+  .sflag{font-size:24px;line-height:1}
+  .side .st{font-size:13.5px;font-weight:700}
+  .side .sd{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------- fine-tune grids ---------- */
+  .ftnote{font-size:12px;color:var(--muted);line-height:1.6;margin:4px 0 10px}
+  .ftgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ftgrid .full{grid-column:1/-1}
+  .frow{display:flex;flex-direction:column;gap:5px}
+  .frow label{font-size:11.5px;font-weight:650;color:var(--muted);margin:0}
+  .frow input,.frow select{padding:9px 11px;font-size:13.5px}
+  .ftsec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--red-soft);margin-top:4px}
+
+  /* ---------- details ---------- */
+  .dl{display:flex;flex-direction:column;gap:0}
+  .dl .r{display:flex;gap:12px;padding:8px 2px;font-size:13px;border-bottom:1px solid var(--hair)}
+  .dl .r:last-child{border-bottom:0}
+  .dl .k{flex:none;min-width:110px;color:var(--muted);font-size:12px;font-weight:650}
+  .dl .v{flex:1;min-width:0;text-align:end;word-break:break-word;white-space:normal;
+    font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+  [dir="rtl"] .dl .v{text-align:start}
+  .dsec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--red-soft);margin:16px 0 4px}
+  .dsec:first-child{margin-top:2px}
+
+  /* ---------- health / alerts ---------- */
+  .hc-item{display:flex;align-items:baseline;gap:9px;padding:7px 2px;font-size:13px;
+    border-bottom:1px solid var(--hair)}
+  .hc-mark{flex:none;width:16px;text-align:center;font-weight:700;font-size:13px}
+  .hc-mark.ok{color:var(--txt)} .hc-mark.warn{color:var(--amber)}
+  .hc-mark.fail{color:var(--red-soft)} .hc-mark.info{color:var(--muted)}
+  .hc-name{font-weight:650;flex:none}
+  .hc-detail{color:var(--muted);font-size:12.5px;min-width:0;word-break:break-word}
+  .hc-fix{font-size:11.5px;color:var(--amber);margin:2px 0 4px 25px}
+  [dir="rtl"] .hc-fix{margin:2px 25px 4px 0}
+  .al-active{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 8px}
+  .al-chip{font-size:11.5px;font-weight:650;padding:4px 10px;border-radius:8px;color:var(--amber);
+    background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.32)}
+  .al-ev{padding:9px 2px;border-bottom:1px solid var(--hair);font-size:13px}
+  .al-ev:last-child{border-bottom:0}
+  .al-ev .t{font-size:11.5px;color:var(--muted2);margin-bottom:2px;
+    font-variant-numeric:tabular-nums}
+  .al-ev .m{color:var(--txt);line-height:1.55}
+
+  /* ---------- logs drawer ---------- */
+  .scrim{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.5);opacity:0;
+    visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+  .scrim.on{opacity:1;visibility:visible}
+  .drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:90;width:min(92vw,720px);
+    display:flex;flex-direction:column;background:var(--bg2);
+    border-inline-start:1px solid rgba(255,255,255,.12);box-shadow:var(--sh-2);
+    transform:translateX(102%);transition:transform .3s var(--ease-out)}
+  [dir="ltr"] .drawer{transform:translateX(102%)}
+  [dir="rtl"] .drawer{transform:translateX(-102%)}
+  .drawer.on{transform:none}
+  .dh{display:flex;align-items:center;gap:11px;padding:14px 16px;
+    border-bottom:1px solid var(--hair)}
+  .dh .grip{width:26px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);flex:none}
+  .dh .ic{width:18px;height:18px;color:var(--red-soft);flex:none}
+  .dh h3{flex:none;font-size:15px;font-weight:700;margin:0;
+    max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logfilter{flex:1;min-width:0;padding:8px 12px;border-radius:10px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--txt);
+    font:13px inherit;outline:none}
+  .logfilter:focus{border-color:rgba(var(--accent-rgb),.55)}
+  .dh .close{width:34px;height:34px;flex:none;border-radius:9px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;display:grid;
+    place-items:center;transition:var(--t-ui)}
+  .dh .close:hover{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.4)}
+  .dh .close .ic{width:16px;height:16px;color:currentColor}
+  .logbox{flex:1;overflow:auto;margin:0;padding:14px 16px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;
+    color:#c9c9d2;white-space:pre-wrap;word-break:break-all;
+    direction:ltr;unicode-bidi:plaintext;background:rgba(0,0,0,.25)}
+  .logbox .lg-err{color:#ff7b72;font-weight:600}
+  .logbox .lg-warn{color:var(--amber)}
+
+  /* ---------- star prompt / support ---------- */
+  .starnever{display:block;margin:14px auto 0;border:0;background:none;
+    color:var(--muted2);font:12px inherit;text-decoration:underline;cursor:pointer}
+  .starnever:hover{color:var(--red-soft)}
+  .supportfab{position:fixed;inset-inline-end:20px;bottom:max(20px,env(safe-area-inset-bottom));
+    z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.4);
+    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));color:#fff;cursor:pointer;
+    display:grid;place-items:center;box-shadow:0 12px 30px rgba(var(--accent-rgb),.42);
+    transition:var(--t-ui)}
+  .supportfab:hover{transform:translateY(-2px) scale(1.05)}
+  .supportfab .ic{width:20px;height:20px}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:120;
+    max-width:min(88vw,460px);padding:12px 18px;border-radius:13px;
+    background:rgba(24,24,28,.96);border:1px solid rgba(255,255,255,.15);
+    color:var(--txt);font-size:13.5px;font-weight:600;line-height:1.5;text-align:center;
+    box-shadow:var(--sh-2);opacity:0;transform:translateX(-50%) translateY(14px);
+    transition:opacity .26s ease,transform .26s var(--ease-spring);pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{color:var(--red-soft);border-color:rgba(var(--accent-rgb),.45)}
+  .copied{border-color:rgba(var(--accent-rgb),.45)!important}
+
+  /* ---------- PWA install sheet ---------- */
+  .pwa{position:fixed;left:12px;right:12px;bottom:12px;z-index:110;max-width:440px;
+    margin-inline:auto;padding:16px 17px;border-radius:18px;background:var(--bg2);
+    border:1px solid rgba(255,255,255,.13);box-shadow:var(--sh-2);
+    opacity:0;transform:translateY(18px);transition:opacity .3s ease,transform .3s var(--ease-spring)}
+  .pwa.on{opacity:1;transform:none}
   .pwa[hidden]{display:none}
-  .pwa-head{display:flex;align-items:center;gap:13px;margin-bottom:12px}
-  .pwa-mark{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;
-    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
-    box-shadow:0 8px 22px rgba(var(--accent-rgb),.4)}
-  .pwa-mark .ic{width:24px;height:24px}
-  .pwa-t{min-width:0;flex:1}
-  .pwa-t b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
-  .pwa-t span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
-  .pwa-x{width:34px;height:34px;flex:none;border:0;border-radius:10px;cursor:pointer;
-    display:grid;place-items:center;color:var(--muted);background:rgba(255,255,255,.06)}
-  .pwa-body{font-size:13px;line-height:1.65;color:var(--muted);margin-bottom:14px}
-  .pwa-body b{color:var(--txt);font-weight:600}
-  /* The steps for the browsers with no install API of their own — iOS Safari
-     above all, where "add to home screen" is a menu the user has to be walked
-     to. Numbered, because it is a sequence and they will be doing it on the
-     device they are reading it on. */
-  .pwa-steps{list-style:none;counter-reset:s;margin:0 0 14px}
-  .pwa-steps li{counter-increment:s;position:relative;padding-left:30px;margin-bottom:8px;
-    font-size:13px;line-height:1.55;color:var(--muted)}
-  .pwa-steps li:last-child{margin-bottom:0}
-  .pwa-steps li::before{content:counter(s);position:absolute;left:0;top:0;
-    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
-    font-size:11px;font-weight:700;color:var(--red-soft);background:rgba(var(--accent-rgb),.16)}
-  .pwa-steps b{color:var(--txt);font-weight:600}
+  .pwa-head{display:flex;align-items:center;gap:12px}
+  .pwa-mark{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;
+    color:#fff;background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
+    box-shadow:0 8px 20px rgba(var(--accent-rgb),.36)}
+  .pwa-mark .ic{width:21px;height:21px}
+  .pwa-t{flex:1;min-width:0}
+  .pwa-t b{display:block;font-size:14px;font-weight:700}
+  .pwa-t span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .pwa-x{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--stroke);
+    background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+  .pwa-x .ic{width:15px;height:15px}
+  .pwa-body{font-size:13px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+  .pwa-steps{margin:10px 0 0;padding-inline-start:0;list-style:none;counter-reset:pw}
+  .pwa-steps li{position:relative;padding-inline-start:30px;font-size:12.5px;line-height:1.6;
+    color:var(--muted);margin-bottom:8px;counter-increment:pw}
+  .pwa-steps li::before{content:counter(pw);position:absolute;inset-inline-start:0;top:1px;
+    width:19px;height:19px;border-radius:6px;background:rgba(255,255,255,.09);color:var(--txt);
+    font:700 11px/19px inherit;text-align:center}
+  .pwa-steps b{color:var(--txt);font-weight:650}
   .pwa-steps .glyph{display:inline-grid;place-items:center;width:19px;height:19px;
-    vertical-align:-4px;margin:0 1px;border-radius:5px;background:rgba(255,255,255,.09);color:var(--txt)}
+    vertical-align:-4px;margin:0 1px;border-radius:6px;background:rgba(255,255,255,.09);color:var(--txt)}
   .pwa-steps .glyph svg{width:12px;height:12px;fill:none;stroke:currentColor;
     stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  /* The address to switch to, once a certificate is in place. Latin, always
-     left to right, and selectable — it is meant to be copied. */
-  .pwa-url{display:block;margin:0 0 14px;padding:10px 12px;border-radius:11px;
+  .pwa-url{display:block;margin:10px 0;padding:10px 12px;border-radius:11px;
     background:rgba(255,255,255,.05);border:1px solid var(--stroke);
     font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--txt);
     direction:ltr;text-align:left;unicode-bidi:plaintext;overflow-wrap:anywhere;user-select:all}
-  .pwa-acts{display:flex;gap:10px}
-  .pwa-acts button{flex:1;min-height:48px;border-radius:13px;font:600 14px inherit;cursor:pointer}
-  [dir="rtl"] .pwa-steps li{padding-left:0;padding-right:30px}
-  [dir="rtl"] .pwa-steps li::before{left:auto;right:0}
+  .pwa-acts{display:flex;gap:10px;margin-top:14px}
+  .pwa-acts button{flex:1;min-height:46px;border-radius:13px;font:600 14px inherit;cursor:pointer}
+  [dir="rtl"] .pwa-steps li{padding-inline-start:30px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:720px){
+    body{padding-inline:12px}
+    .wrap{padding-top:12px}
+    header{gap:10px;padding:12px 14px;flex-wrap:wrap}
+    .brand h1{font-size:16px}
+    .spacer{display:none}
+    .updpill{order:3}
+    .menubtn{margin-inline-start:auto}
+    .grid-meters{grid-template-columns:repeat(2,1fr)}
+    .grid-stats{grid-template-columns:repeat(2,1fr)}
+    .grid-tun{grid-template-columns:1fr}
+    /* The menu becomes a sheet across the top: a dropdown pinned to the
+       button opens below the fold on a short screen. */
+    .menu{position:fixed;top:0!important;inset-inline:0!important;bottom:auto;z-index:55;
+      min-width:0;max-width:none;max-height:100dvh;overflow-y:auto;border-radius:0 0 16px 16px;
+      padding:calc(10px + env(safe-area-inset-top)) 10px 14px;
+      background:rgba(20,20,24,.99);
+      box-shadow:0 18px 50px rgba(0,0,0,.6)}
+    .menuscrim{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+    .menuitem{min-height:50px;font-size:15px}
+    .menuitem .chev{opacity:1}
+    .modal{padding:12px;align-items:flex-end}
+    .modal .box{width:100%;max-height:calc(100dvh - 24px);border-radius:20px 20px 14px 14px;
+      padding:20px 17px}
+    .typegrid{grid-template-columns:1fr}
+    .sides{grid-template-columns:1fr}
+    .pagehdr h2{font-size:19px}
+  }
+  @media (max-width:520px){
+    .ftgrid{grid-template-columns:1fr}
+    .thresholds{flex-wrap:wrap}
+    .grid-meters{gap:10px}
+    .ring{width:96px;height:96px}
+    .ring svg{width:96px;height:96px}
+  }
+  @media (max-width:420px){
+    .brand small{max-width:38vw}
+    .grid-stats{grid-template-columns:1fr 1fr}
+    .pill{padding:12px 13px}
+    .pill .v{font-size:14.5px}
+    .updpill span{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dl .k{min-width:88px}
+  }
 
   @media (prefers-reduced-motion: reduce){
     *{animation:none!important;transition:none!important}
@@ -894,119 +689,73 @@
 </style>
 </head>
 <body>
-<!-- Boot screen. Shown while the panel brings up its first read — the host,
-     addresses and tunnels — and taken down once that read resolves, at which
-     point the starfield and the panel itself fade in. A hovering, bouncing
-     server stack (a faithful port of the source loader) stands in for the wait;
-     it holds still for reduced-motion, and a fallback timer takes the screen
-     down even if the API never answers, so a hung request never traps anyone. -->
+<!-- Boot screen: shown until the first read of the host and tunnels resolves,
+     with a floor so it cannot flash and a ceiling so a hung request can never
+     trap the page on the loader. -->
 <div id="boot" role="status" aria-live="polite" aria-label="Loading">
-  <div class="boot-stage">
-    <div class="SevMini">
-      <svg width="74" height="90" viewBox="0 0 74 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M40 76.5L72 57V69.8615C72 70.5673 71.628 71.2209 71.0211 71.5812L40 90V76.5Z" fill="#396CAA"/>
-        <path d="M34 75.7077L2 57V69.8615C2 70.5673 2.37203 71.2209 2.97892 71.5812L34 90V75.7077Z" fill="#396DAC"/>
-        <path d="M34 76.5H40V90H34V76.5Z" fill="#396CAA"/>
-        <path d="M3.27905 55.593L35.2806 37.5438C36.3478 36.9419 37.6522 36.9419 38.7194 37.5438L70.721 55.593C71.7294 56.1618 71.7406 57.6102 70.7411 58.1945L39.2712 76.593C37.8682 77.4133 36.1318 77.4133 34.7288 76.593L3.25887 58.1945C2.25937 57.6102 2.27061 56.1618 3.27905 55.593Z" fill="#163C79" stroke="#396CAA"/>
-        <path d="M40 79L72 60V70.4001C72 71.1151 71.6183 71.7758 70.9987 72.1329L40 90V79Z" fill="#173D7A"/>
-        <path d="M34 79L3 61V71.5751L34 90V79Z" fill="#0665B2"/>
-        <path id="strobe_color1" d="M58 72.5L60.5 71V74L58 75.5V72.5Z" fill="#FF715E"/>
-        <path id="strobe_color2" d="M63 69.5L65.5 68V71L63 72.5V69.5Z" fill="#17e300b4"/>
-        <path d="M68 66.5L70.5 65V68L68 69.5V66.5Z" fill="#FF715E"/>
-        <path d="M40 58.5L72 39V51.8615C72 52.5673 71.628 53.2209 71.0211 53.5812L40 72V58.5Z" fill="#396CAA"/>
-        <path d="M34 57.7077L2 39V51.8615C2 52.5673 2.37203 53.2209 2.97892 53.5812L34 72V57.7077Z" fill="#396DAC"/>
-        <path d="M34 58.5H40V72H34V58.5Z" fill="#396CAA"/>
-        <path d="M3.27905 37.593L35.2806 19.5438C36.3478 18.9419 37.6522 18.9419 38.7194 19.5438L70.721 37.593C71.7294 38.1618 71.7406 39.6102 70.7411 40.1945L39.2712 58.593C37.8682 59.4133 36.1318 59.4133 34.7288 58.593L3.25887 40.1945C2.25937 39.6102 2.27061 38.1618 3.27905 37.593Z" fill="#163C79" stroke="#396CAA"/>
-        <path d="M40 61L72 42V52.4001C72 53.1151 71.6183 53.7758 70.9987 54.1329L40 72V61Z" fill="#173D7A"/>
-        <path d="M34 61L3 43V53.5751L34 72V61Z" fill="#0665B2"/>
-        <path d="M58 54.5L60.5 53V56L58 57.5V54.5Z" fill="#FF715E"/>
-        <path id="strobe_color1b" d="M63 51.5L65.5 50V53L63 54.5V51.5Z" fill="#FF715E"/>
-        <path d="M68 48.5L70.5 47V50L68 51.5V48.5Z" fill="#FF715E"/>
-        <path d="M40 40.5L72 21V33.8615C72 34.5673 71.628 35.2209 71.0211 35.5812L40 54V40.5Z" fill="#396CAA"/>
-        <path d="M34 39.7077L2 21V33.8615C2 34.5673 2.37203 35.2209 2.97892 35.5812L34 54V39.7077Z" fill="#396DAC"/>
-        <path d="M34 40.5H40V54H34V40.5Z" fill="#396CAA"/>
-        <path d="M3.27905 19.593L35.2806 1.54381C36.3478 0.941872 37.6522 0.941872 38.7194 1.54381L70.721 19.593C71.7294 20.1618 71.7406 21.6102 70.7411 22.1945L39.2712 40.593C37.8682 41.4133 36.1318 41.4133 34.7288 40.593L3.25887 22.1945C2.25937 21.6102 2.27061 20.1618 3.27905 19.593Z" fill="#124E89" stroke="#396CAA"/>
-        <path d="M40 43L72 24V34.4001C72 35.1151 71.6183 35.7758 70.9987 36.1329L40 54V43Z" fill="#173D7A"/>
-        <path d="M34 43L3 25V35.5751L34 54V43Z" fill="#0665B2"/>
-        <path d="M68 30.5L70.5 29V32L68 33.5V30.5Z" fill="#FF715E"/>
-        <path id="strobe_color3" d="M58 36.5L60.5 35V38L58 39.5V36.5Z" fill="#FF715E"/>
-        <path d="M63 33.5L65.5 32V35L63 36.5V33.5Z" fill="#FF715E"/>
-        <path d="M20.1902 22.0719C18.8101 21.3026 18.8252 19.3119 20.2168 18.5636L36.1054 10.0189C37.2884 9.3827 38.7116 9.3827 39.8946 10.0189L55.7832 18.5636C57.1748 19.3119 57.1899 21.3026 55.8098 22.0719L40.4345 30.6429C38.9211 31.4865 37.0789 31.4865 35.5655 30.6429L20.1902 22.0719Z" fill="#396CAA"/>
-        <path d="M11 52.755C11 51.9801 11.8432 51.4997 12.5098 51.8947L23.5196 58.419C24.1273 58.7792 24.5 59.4332 24.5 60.1396V60.245C24.5 61.0199 23.6568 61.5003 22.9902 61.1053L11.9804 54.581C11.3727 54.2208 11 53.5668 11 52.8604V52.755Z" fill="#396CAA"/>
-        <mask id="mask0_2_176" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="11" y="51" width="14" height="11">
-          <path d="M11 52.755C11 51.9801 11.8432 51.4997 12.5098 51.8947L23.5196 58.419C24.1273 58.7792 24.5 59.4332 24.5 60.1396V60.245C24.5 61.0199 23.6568 61.5003 22.9902 61.1053L11.9804 54.581C11.3727 54.2208 11 53.5668 11 52.8604V52.755Z" fill="#396CAA"/>
-        </mask>
-        <g mask="url(#mask0_2_176)">
-          <path d="M11.5 52.7417C11.5 51.9803 12.3349 51.5138 12.9833 51.9128L23.5482 58.4143C24.1397 58.7783 24.5 59.4231 24.5 60.1176V61.5L12.4598 54.4195C11.8651 54.0698 11.5 53.4315 11.5 52.7417V52.7417Z" fill="#163874"/>
-        </g>
-        <mask id="mask1_2_176" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="19" y="9" width="38" height="23">
-          <path d="M20.1902 22.0719C18.8101 21.3026 18.8252 19.3119 20.2168 18.5636L36.1054 10.0189C37.2884 9.3827 38.7116 9.3827 39.8946 10.0189L55.7832 18.5636C57.1748 19.3119 57.1899 21.3026 55.8098 22.0719L40.4345 30.6429C38.9211 31.4865 37.0789 31.4865 35.5655 30.6429L20.1902 22.0719Z" fill="#396CAA"/>
-        </mask>
-        <g mask="url(#mask1_2_176)">
-          <path d="M18 21.3115L36.167 11.9451C37.3171 11.3521 38.6829 11.3521 39.833 11.9451L58 21.3115L40.3567 30.7405C38.8841 31.5275 37.1159 31.5275 35.6433 30.7405L18 21.3115Z" fill="#173D7A"/>
-        </g>
-        <path d="M37.447 21.565L35 19.9799L37.6941 18.66L40.141 20.245L37.447 21.565Z" fill="#FF715E"/>
-        <path d="M48.9738 30.8646L47.0741 29.7745L49.1792 28.684L51.0789 29.7741L48.9738 30.8646Z" fill="#173E7B"/>
-        <path d="M52.0661 29.0093L50.1635 27.9242L52.2657 26.8282L54.1682 27.9133L52.0661 29.0093Z" fill="#173E7B"/>
-        <path id="strobe_led1" d="M55.1521 27.1464L53.2538 26.054L55.3602 24.9661L57.2585 26.0586L55.1521 27.1464Z" fill="#3A6DAB"/>
-      </svg>
-    </div>
-    <div class="Ghost" aria-hidden="true">
-      <svg width="60" height="36" viewBox="0 0 60 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M1.96545 19.4296C0.643777 18.6484 0.658726 16.7309 1.99242 15.9705L28.0186 1.12982C29.2467 0.429534 30.7533 0.429533 31.9814 1.12982L58.0076 15.9704C59.3413 16.7309 59.3562 18.6484 58.0346 19.4296L32.5442 34.4962C30.9749 35.4238 29.0251 35.4238 27.4558 34.4962L1.96545 19.4296Z" fill="#3C4F6D"/>
-      </svg>
-    </div>
+  <div class="boot-mark" aria-hidden="true">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/>
+      <path d="M9 12h6"/>
+    </svg>
   </div>
+  <div class="boot-bar" aria-hidden="true"></div>
   <div class="boot-title">SamanTun</div>
   <div class="boot-sub" data-i18n>Loading…</div>
 </div>
 
-<!-- A pixelated, twinkling starfield painted behind the whole panel. It sits on
-     top of the page's radial glow and beneath every card, and holds still for
-     readers who ask for reduced motion. One <canvas> and a loop — nothing is
-     downloaded, so it looks the same on a server with no internet. -->
+<!-- A pixelated, twinkling starfield behind the whole panel: one canvas, one
+     loop, nothing downloaded. It parks itself whenever the tab is hidden and
+     holds still for readers who ask for reduced motion. -->
 <canvas id="starfield" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <div class="brand">
       <div class="mark" aria-hidden="true">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/><path d="M9 12h6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/>
+          <path d="M9 12h6"/>
+        </svg>
       </div>
       <div><h1>SamanTun</h1><small id="host" data-i18n data-i18n-ph-only>loading…</small></div>
     </div>
     <div class="spacer"></div>
     <button class="updpill" id="updpill" style="display:none" onclick="openSettings();checkUpdate()"
             title="A newer release is available — open Settings to install it">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+      </svg>
       <span id="updtag"></span>
     </button>
-    <!-- One way in, instead of a row of icons nobody can tell apart. The badge
-         stays on the button itself so an unread alert is still visible with the
-         menu shut. -->
+    <!-- One way in. The unread-alert badge lives on the button itself, so it
+         is visible with the menu shut. -->
     <button class="menubtn" id="menubtn" onclick="toggleMenu(event)"
             aria-haspopup="true" aria-expanded="false" aria-controls="mainmenu">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       <span data-i18n>Menu</span>
       <span class="notif" id="alnotif" style="display:none"></span>
     </button>
   </header>
 
-  <!-- The menu and its backdrop sit outside <header> deliberately.
-       The header carries a backdrop-filter, and a filtered element becomes the
-       containing block for any position:fixed descendant — so a backdrop that
-       asked to cover the viewport covered only the header, and clicking
-       anywhere below it did nothing. The same trap silently mispositioned the
-       full-width sheet on phones. Out here they are measured against the
-       viewport, which is what both were written to assume. -->
+  <!-- The menu and its backdrop sit OUTSIDE <header> on purpose: the header
+       carries a backdrop-filter, and a filtered element becomes the containing
+       block for position:fixed descendants — a backdrop written to cover the
+       viewport would then cover only the header, and the phone sheet would be
+       mispositioned the same way. Out here both are measured against the
+       viewport, which is what they assume. -->
   <div class="menuscrim" id="menuscrim" onclick="closeMenu()" hidden></div>
   <nav class="menu" id="mainmenu" hidden role="menu" aria-label="Main menu">
-    <!-- The panel opens as a profile card: the server's identity up top, its
-         facts in a tidy grid, then the destinations as rows. The identity line
-         is filled from the live values when the menu opens, so nothing here
-         duplicates the ids the stats poll already writes to. -->
     <div class="mp-head">
       <div class="mp-avatar" aria-hidden="true">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/><path d="M9 12h6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/>
+          <path d="M9 12h6"/>
+        </svg>
       </div>
       <div class="mp-id">
         <span class="mp-name" id="mp-name">SamanTun</span>
@@ -1032,63 +781,98 @@
     <div class="mp-hr"></div>
 
     <button class="menuitem" role="menuitem" onclick="menuGo(function(){go('overview')})">
-      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
       <span class="lbl" data-i18n>Overview</span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <button class="menuitem" role="menuitem" onclick="menuGo(function(){go('control')})">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round">
+        <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
       <span class="lbl" data-i18n>Control Center</span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <button class="menuitem" role="menuitem" onclick="menuGo(openSettings)">
-      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
       <span class="lbl" data-i18n>Settings</span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <button class="menuitem" role="menuitem" onclick="menuGo(openAlerts)">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>
+      </svg>
       <span class="lbl" data-i18n>Alerts</span>
       <span class="menucount" id="almenucount" style="display:none"></span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <button class="menuitem" role="menuitem" onclick="menuGo(openHealth)">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
       <span class="lbl" data-i18n>Health check</span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
-    <!-- The star count is fetched from GitHub by the browser, cached, and simply
-         left off when it cannot be had — the link still works on a machine with
-         no internet, which is where a lot of these panels live. -->
-    <a class="menuitem" id="ghlink" role="menuitem" href="https://github.com/saman1383/vpn" target="_blank" rel="noopener">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/></svg>
+    <!-- The star count is fetched from GitHub by the browser, cached, and
+         simply left off when it cannot be had — the link still works on a
+         machine with no internet, which is where a lot of panels live. -->
+    <a class="menuitem" id="ghlink" role="menuitem" href="https://github.com/saman1383/vpn"
+       target="_blank" rel="noopener">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/>
+      </svg>
       <span class="lbl">GitHub</span>
       <span class="ghstars" id="ghstars" style="display:none">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
         <b id="ghstarcount"></b>
       </span>
-      <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
     </a>
     <button class="menuitem mp-logout" role="menuitem" onclick="location.href='/logout'">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>
+      </svg>
       <span class="lbl" data-i18n>Log out</span>
     </button>
   </nav>
 
   <div class="warnbar" id="warnbar" style="display:none" role="alert">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </svg>
     <span>The monitoring service is down — dropped tunnels will not be restarted and no alert will fire.
     Open <code>sudo samantun</code> on this server to reinstall it.</span>
   </div>
 
-  <!-- A newer tagged release is out. The header already carries a small pill,
-       which is easy to never notice; a release usually carries transport or
-       security fixes, so it is stated once, plainly, where it cannot be
-       missed. Updating replaces only the binary — configs and running tunnels
-       are left alone — and that is said here, because the reason people put
-       off updating a tunnel is the fear that it will break the tunnel. -->
+  <!-- A newer tagged release is out. Said once, plainly, where it cannot be
+       missed: releases usually carry transport or security fixes, and the
+       reason people put off updating is the fear it will break the tunnel —
+       so the note says updating replaces only the binary. -->
   <div class="updbar" id="updbar" style="display:none" role="status">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>
+    </svg>
     <span id="updbar-msg"></span>
     <button class="btn-sm" onclick="openSettings();checkUpdate()" data-i18n>Update now</button>
   </div>
@@ -1103,30 +887,26 @@
 
   <div class="grid-meters">
     <div class="meter"><div class="ring" id="ring-cpu"></div>
-      <div class="label"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6"/><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>CPU</div>
+      <div class="label"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6"/><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>CPU</div>
       <div class="detail" id="d-cpu">—</div></div>
     <div class="meter"><div class="ring" id="ring-mem"></div>
-      <div class="label"><svg class="ic" viewBox="0 0 24 24"><path d="M3 8h18v8H3z"/><path d="M7 8V6M12 8V6M17 8V6"/></svg>Memory</div>
+      <div class="label"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v8H3z"/><path d="M7 8V6M12 8V6M17 8V6"/></svg><span data-i18n>Memory</span></div>
       <div class="detail" id="d-mem">—</div></div>
     <div class="meter"><div class="ring" id="ring-disk"></div>
-      <div class="label"><svg class="ic" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.5 6h13l3 6v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/><circle cx="7" cy="16" r="1"/></svg>Disk</div>
+      <div class="label"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12H2"/><path d="M5.5 6h13l3 6v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/><circle cx="7" cy="16" r="1"/></svg><span data-i18n>Disk</span></div>
       <div class="detail" id="d-disk">—</div></div>
     <div class="meter"><div class="ring" id="ring-swap"></div>
-      <div class="label"><svg class="ic" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Swap</div>
+      <div class="label"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg><span data-i18n>Swap</span></div>
       <div class="detail" id="d-swap">—</div></div>
   </div>
 
   <div class="grid-stats" id="stats">
-    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/></svg></div><div><div class="k" data-i18n>Download</div><div class="v" id="down">—</div></div></div>
-    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/></svg></div><div><div class="k" data-i18n>Upload</div><div class="v" id="up">—</div></div></div>
-    <!-- One figure, not two. "How much has this machine moved" is the question
-         people ask; in and out split across two tiles answered half of it each
-         and took twice the room. Load, the tunnel count and the congestion
-         algorithm left this row entirely — the first two are already on screen
-         (the meters, and the Tunnels heading) and the third is a setup detail,
-         so it moved into the menu with the rest of the machine's facts. -->
-    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/><path d="M17 8l-5-5"/></svg></div><div><div class="k" data-i18n>Total traffic</div><div class="v" id="ttotal">—</div></div></div>
-    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/><path d="M9 12h6"/></svg></div><div><div class="k" data-i18n>Version</div><div class="v" id="ver">—</div></div></div>
+    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/></svg></div><div><div class="k" data-i18n>Download</div><div class="v" id="down">—</div></div></div>
+    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/></svg></div><div><div class="k" data-i18n>Upload</div><div class="v" id="up">—</div></div></div>
+    <!-- One figure, not two: "how much has this machine moved" is the question
+         people ask, and in/out split it in half. -->
+    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/><path d="M17 8l-5-5"/></svg></div><div><div class="k" data-i18n>Total traffic</div><div class="v" id="ttotal">—</div></div></div>
+    <div class="pill"><div class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V5a4 4 0 018 0v1"/><path d="M5 8h14a2 2 0 012 2v8a3 3 0 01-3 3H6a3 3 0 01-3-3v-8a2 2 0 012-2z"/><path d="M9 12h6"/></svg></div><div><div class="k" data-i18n>Version</div><div class="v" id="ver">—</div></div></div>
   </div>
 
   </section>
@@ -1155,17 +935,11 @@
     <h3 id="settitle" data-i18n>Settings</h3>
     <p data-i18n>Everything is closed until you open it — one section at a time.</p>
 
-    <!-- Eight flat sections meant scrolling past seven to reach the eighth, and
-         reading all eight to find out which one held a setting. They are five
-         now, grouped by what someone came here to do, and closed until asked
-         for. Opening one closes the others: with a section this tall, two open
-         at once is the scrolling problem again.
-
-         The grouping merges what was split for no reason. The panel port and
-         the panel password are both "how do I get in", and were at opposite
-         ends of the list. Restore points are made by updates, so they live
-         with Update rather than as a section of their own. -->
-
+    <!-- Language and theme first: the same kind of choice, adjacent, before
+         the action groups. Five collapsed groups below — opening one closes
+         the others, because each is tall enough that two at once is the
+         scrolling problem again. The panel port and the panel password share
+         one group: both are "how do I get in". -->
     <div class="langrow">
       <label for="langsel" data-i18n>Language</label>
       <select id="langsel" class="sel" onchange="applyLang(this.value)">
@@ -1173,8 +947,8 @@
         <option value="fa">فارسی</option>
       </select>
     </div>
-    <!-- Everything coloured in this panel derives from one variable, so a theme
-         is that variable and nothing else — no second stylesheet, no per-rule
+    <!-- Everything coloured derives from one variable, so a theme is that
+         variable and nothing else — no second stylesheet, no per-rule
          overrides, and every accent stays in step by construction. -->
     <div class="langrow">
       <label data-i18n>Theme</label>
@@ -1184,9 +958,9 @@
 
     <div class="acc">
       <button class="acch" id="acch-update" aria-expanded="false" aria-controls="accb-update" onclick="toggleAcc('update')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
         <span data-i18n>Update</span><span class="accnote" id="accnote-update"></span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-update" hidden>
         <div class="upd">
@@ -1210,9 +984,9 @@
 
     <div class="acc">
       <button class="acch" id="acch-optimize" aria-expanded="false" aria-controls="accb-optimize" onclick="toggleAcc('optimize')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
         <span data-i18n>Optimize server</span><span class="accnote" data-i18n data-i18n-ph-only>Kernel tuning &amp; conntrack</span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-optimize" hidden>
         <p data-i18n>Applies kernel &amp; network tuning for a busy tunnel server: BBR, larger socket buffers, higher file limits, and — the usual fix for a server that gets slow after a few hours — connection-tracking (conntrack) table tuning so finished connections stop piling up. Safe to run anytime; it is also applied automatically when a tunnel is created.</p>
@@ -1226,9 +1000,9 @@
 
     <div class="acc">
       <button class="acch" id="acch-access" aria-expanded="false" aria-controls="accb-access" onclick="toggleAcc('access')">
-        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
         <span data-i18n>Panel access</span><span class="accnote" id="accnote-access" data-i18n data-i18n-ph-only>Port, certificate &amp; password</span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-access" hidden>
         <p class="acclabel" data-i18n>Port</p>
@@ -1276,7 +1050,7 @@
         </div>
         <div class="msg" id="certmsg"></div>
         <button class="btn-primary" id="certbtn"
-                style="width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer"
+                style="width:100%;min-height:44px;border-radius:12px;font-size:14px;font-weight:650;cursor:pointer"
                 onclick="savePanelCert()" data-i18n>Apply certificate</button>
 
         <p class="acclabel" data-i18n>Password</p>
@@ -1285,16 +1059,16 @@
         <label for="np2" data-i18n>Confirm password</label>
         <input id="np2" type="password" autocomplete="new-password" placeholder="Repeat password" maxlength="128">
         <div class="msg" id="pwmsg"></div>
-        <button class="btn-primary" style="width:100%;min-height:46px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer"
+        <button class="btn-primary" style="width:100%;min-height:44px;border-radius:12px;font-size:14px;font-weight:650;cursor:pointer"
                 onclick="savePassword()" data-i18n>Save password</button>
       </div>
     </div>
 
     <div class="acc">
       <button class="acch" id="acch-security" aria-expanded="false" aria-controls="accb-security" onclick="toggleAcc('security')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span data-i18n>Security</span><span class="accnote" data-i18n>Two-factor, devices, read-only token</span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-security" hidden>
         <label class="tg" style="margin-bottom:8px"><input type="checkbox" id="tfa" onchange="saveSecurity()">
@@ -1319,9 +1093,9 @@
 
     <div class="acc">
       <button class="acch" id="acch-telegram" aria-expanded="false" aria-controls="accb-telegram" onclick="toggleAcc('telegram')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M22 3L2 11l6 2 2 6 3-4 5 4z"/><path d="M8 13l8-6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3L2 11l6 2 2 6 3-4 5 4z"/><path d="M8 13l8-6"/></svg>
         <span data-i18n>Telegram bot</span><span class="accnote" id="accnote-telegram"></span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-telegram" hidden>
         <div class="msg" id="tgstate" style="margin-bottom:10px" data-i18n data-i18n-ph-only>Loading…</div>
@@ -1367,9 +1141,9 @@
 
     <div class="acc">
       <button class="acch" id="acch-backup" aria-expanded="false" aria-controls="accb-backup" onclick="toggleAcc('backup')">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
         <span data-i18n>Backup</span><span class="accnote" id="accnote-backup"></span>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="accb" id="accb-backup" hidden>
         <p style="margin-bottom:10px" data-i18n>Every tunnel and token, the panel password, Telegram settings and
@@ -1393,7 +1167,8 @@
 </div>
 
 <button class="supportfab" onclick="openSupport()" aria-label="Support SamanTun" title="Support SamanTun">
-  <svg class="ic" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 000-7.8z"/></svg>
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 000-7.8z"/></svg>
 </button>
 
 <!-- Asked at most once every three days, and never again once it is dismissed
@@ -1405,7 +1180,7 @@
     <p data-i18n>It is free and open source. A star on GitHub is the whole thanks it asks for — it helps other people find it.</p>
     <div class="actions" style="margin-top:16px">
       <button class="btn-primary" onclick="starOnGitHub()">
-        <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;display:inline;vertical-align:-3px;margin-right:6px"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/></svg><span data-i18n>Star on GitHub</span>
+        <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;display:inline;vertical-align:-3px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/></svg><span data-i18n>Star on GitHub</span>
       </button>
       <button class="btn-ghost" onclick="closeStar()" data-i18n>Later</button>
     </div>
@@ -1419,7 +1194,7 @@
     <p data-i18n>Free & open-source. If it helps you, a star on GitHub means a lot. 🙏</p>
     <div class="actions" style="margin-bottom:16px">
       <button class="btn-primary" onclick="window.open('https://github.com/saman1383/vpn','_blank','noopener')">
-        <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;display:inline;vertical-align:-3px;margin-right:6px"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/></svg>GitHub
+        <svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;display:inline;vertical-align:-3px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-1-2.6c3-.3 6.5-1.5 6.5-7A5.4 5.4 0 0020 4.8 5 5 0 0019.9 1S18.7.6 16 2.5a13.4 13.4 0 00-7 0C6.3.6 5.1 1 5.1 1A5 5 0 005 4.8 5.4 5.4 0 003.5 8.5c0 5.5 3.5 6.7 6.5 7a3.4 3.4 0 00-1 2.6V22"/></svg>GitHub
       </button>
     </div>
     <label for="sup-btc" data-i18n>Donate — Bitcoin (BTC)</label>
@@ -1453,7 +1228,7 @@
 
 <!-- Tunnel-type chooser: the first step of Add tunnel. -->
 <div class="modal" id="chooser" onclick="if(event.target===this)closeChooser()">
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="chtitle" style="width:min(94vw,560px)">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="chtitle">
     <h3 id="chtitle" data-i18n>Add tunnel</h3>
     <p data-i18n>Choose the tunnel type you want to create.</p>
     <div class="typegrid" id="typegrid"></div>
@@ -1466,7 +1241,7 @@
 <!-- Setup guide, shown before the create form so the tunnel is built with the
      roles and steps understood rather than guessed. -->
 <div class="modal" id="tut" onclick="if(event.target===this)closeTut()">
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="tuttitle" style="width:min(94vw,600px)">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="tuttitle">
     <h3 id="tuttitle">—</h3>
     <div id="tutbody" class="tutbody"></div>
     <div class="actions" style="margin-top:16px">
@@ -1478,7 +1253,7 @@
 
 <!-- Per-page help: what the current page is for. -->
 <div class="modal" id="pagehelp" onclick="if(event.target===this)closePageHelp()">
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="phtitle" style="width:min(92vw,460px)">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="phtitle">
     <h3 id="phtitle">—</h3>
     <div id="phbody"></div>
     <div class="actions" style="margin-top:14px">
@@ -1490,7 +1265,7 @@
 <!-- Shown after a successful create, so the form does not linger. Carries the
      generated server token, which the panel reveals only this once. -->
 <div class="modal" id="created" onclick="if(event.target===this)closeCreated()">
-  <div class="box" role="dialog" aria-modal="true" aria-labelledby="cdtitle" style="width:min(92vw,440px)">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="cdtitle">
     <h3 id="cdtitle" data-i18n>Tunnel created</h3>
     <p id="cdmsg"></p>
     <div id="cdtokwrap" style="display:none">
@@ -1505,7 +1280,6 @@
     </div>
   </div>
 </div>
-
 <div class="modal" id="wgtun" onclick="if(event.target===this)closeWG()">
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="wgtitle" style="width:min(94vw,520px)">
     <h3 id="wgtitle" data-i18n>New WireGuard tunnel</h3>
@@ -2921,7 +2695,8 @@ async function loadStats(){
       note.textContent='Updating replaces the binary only — your tunnels and configs are kept.';
       m.appendChild(note);
     }
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
 
 const STATE_LABEL={online:'ONLINE',offline:'OFFLINE',stopped:'STOPPED'};
@@ -3077,9 +2852,17 @@ async function loadTunnels(){
     // Keep an open details modal live rather than frozen at open time.
     if(detName){
       const t=list.find(x=>x.name===detName);
-      if(t) { $('detbody').innerHTML=renderDetails(t); relang(); }
+      if(t){
+        // The open details modal used to be rebuilt — and with it the whole
+        // page re-translated — on every six-second poll, even when nothing on
+        // screen had moved. It re-renders only when one of the values it shows
+        // has actually changed.
+        const sig=detSignature(t);
+        if(sig!==detSig){ detSig=sig; $('detbody').innerHTML=renderDetails(t); relang(); }
+      }
     }
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
 
 let logTimer=null, logName=null, logRaw='';
@@ -3123,7 +2906,15 @@ function closeLogs(){
 // Everything worth a look but not worth card space: traffic, preset, limits,
 // certificate, failover and — for KCP — the link-quality counters that answer
 // "is this transport earning its overhead on my route?".
-let detName=null;
+let detName=null, detSig='';
+// detSignature covers what the details modal actually prints: state, uptime,
+// traffic, ping and the transport identity, plus the newest rate sample (which
+// is what moves the sparkline). Two polls that agree on all of it render the
+// same screen, so the second one does no work.
+function detSignature(t){
+  return [t.state,t.uptime,t.bytesIn,t.bytesOut,t.ping,t.ports,t.preset,t.transport,
+    (t.rates&&t.rates.length)?t.rates[t.rates.length-1].t:''].join('|');
+}
 function dRow(k,v,full){ return v?`<div class="r${full?' full':''}"><div class="k" data-i18n>${k}</div><div class="v" style="white-space:normal">${esc(String(v))}</div></div>`:''; }
 function dSec(label){ return `<div class="dsec">${label}</div>`; }
 function renderDetails(t){
@@ -3213,6 +3004,7 @@ function openDetails(name){
   if(!t) return;
   $('dettitle').textContent=name+' · Details';
   $('detbody').innerHTML=renderDetails(t); relang();
+  detSig=detSignature(t);
   // The stop/start button reflects the tunnel's current state.
   const sb=$('det-stopbtn');
   if(t.state==='stopped'){ sb.textContent=T('Start'); sb.className='btn-ghost'; sb.onclick=function(){ startTunnel(name); }; }
@@ -3266,7 +3058,7 @@ function dayBars(days){
   });
   return '<svg viewBox="0 0 '+w+' '+hh+'" style="width:100%;height:'+hh+'px;display:block">'+bars+'</svg>';
 }
-function closeDetails(){ $('details').classList.remove('on'); detName=null; }
+function closeDetails(){ $('details').classList.remove('on'); detName=null; detSig=''; }
 
 // ---- create / restart / delete tunnels ----
 //
@@ -5215,9 +5007,42 @@ setTimeout(function(){
 try{ if(location.pathname==='/'||location.pathname===''){ history.replaceState({view:'overview'},'','/overview'); } }catch(e){}
 go(viewFromPath(location.pathname), false);
 
-setInterval(loadStats,4000);
-setInterval(loadTunnels,6000);
-setInterval(pollAlertBadge,30000);
+/* ---- scheduled polling ---------------------------------------------------
+   These three used to be unconditional setIntervals: four seconds apart the
+   stats were fetched whether or not anyone was looking, a backgrounded tab
+   kept pulling for the rest of the day, and a host that had stopped answering
+   was retried at full rate forever. poller() keeps the same cadence while the
+   tab is in front, stops issuing requests while it is hidden (the timer keeps
+   ticking, it just does not spend the network), never overlaps a slow request
+   with a second one, and backs off exponentially while calls are failing —
+   then wakes every task the moment the tab comes back. */
+const POLLERS=[];
+function poller(fn,every){
+  const t={fn:fn,every:every,timer:null,pending:false,fails:0};
+  function schedule(){
+    const delay=t.fails ? Math.min(t.every*Math.pow(2,t.fails),60000) : t.every;
+    t.timer=setTimeout(run,delay);
+  }
+  async function run(){
+    if(t.pending){ schedule(); return; }
+    if(document.hidden){ schedule(); return; }
+    t.pending=true;
+    let ok=false;
+    try{ ok=(await t.fn())!==false; }catch(e){ ok=false; }
+    t.pending=false;
+    t.fails=ok?0:t.fails+1;
+    schedule();
+  }
+  t.wake=function(){ clearTimeout(t.timer); run(); };
+  schedule();
+  POLLERS.push(t);
+}
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden) POLLERS.forEach(function(t){ t.wake(); });
+});
+poller(loadStats,4000);
+poller(loadTunnels,6000);
+poller(pollAlertBadge,30000);
 </script>
 </body>
 </html>

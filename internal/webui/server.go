@@ -403,7 +403,13 @@ func (s *server) handleLogout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) handleDashboard(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
+	// The dashboard routes itself in the browser: /overview and /control are
+	// real, bookmarkable URLs pushed with history.pushState. They have to
+	// answer with the same document, or refreshing one — or following a shared
+	// link — would 404. Anything else is still not found.
+	switch r.URL.Path {
+	case "/", "/overview", "/control":
+	default:
 		http.NotFound(w, r)
 		return
 	}
