@@ -3,103 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#04070a">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
 <title>SamanTun · Login</title>
 <style>
-  /* Same Slate ground as the panel — the login screen is the panel's first
+  /* Same Terminal ground as the panel — the login screen is the panel's first
      frame, so it borrows the tokens rather than inventing its own: one accent
-     variable, the same surfaces, the same radius scale. Exactly one accent
-     declaration lives here; the runtime table below writes the same variable
-     the dashboard writes, so the two pages cannot drift apart. */
+     variable, the same cyan hairlines, the same sharp corners and console
+     type. Exactly one accent declaration lives here; the runtime table below
+     writes the same variable the dashboard writes, so the two pages cannot
+     drift apart. */
   :root{
-    --bg:#0a0a0c; --bg2:#121215; --card:rgba(255,255,255,.045); --card-hi:rgba(255,255,255,.075);
-    --stroke:rgba(255,255,255,.10); --hair:rgba(255,255,255,.07);
+    --bg:#04070a; --bg2:#080d10; --card:rgba(0,229,255,.035); --card-hi:rgba(0,229,255,.075);
+    --stroke:rgba(0,229,255,.17); --hair:rgba(0,229,255,.09);
     --accent-rgb:255,69,58;
     --accent:rgb(var(--accent-rgb));
     --red-soft:color-mix(in srgb, var(--accent) 64%, #fff);
     --red-deep:color-mix(in srgb, var(--accent) 72%, #000);
-    --txt:#f4f4f7; --muted:#9a9aa4; --muted2:#71717a;
-    --radius:20px;
+    --txt:#dfe7ea; --muted:#84969e; --muted2:#5f7078;
+    --radius:10px;
+    --mono:ui-monospace,"Cascadia Code","SF Mono",SFMono-Regular,Menlo,Consolas,
+      "DejaVu Sans Mono",Vazirmatn,Tahoma,monospace,sans-serif;
     --ease-spring:cubic-bezier(.34,1.4,.64,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif;
+    font-family:var(--mono);
     background:var(--bg);color:var(--txt);
     display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased;
     min-height:100dvh;
+    /* The console grid, the cold glow, and the vignette — the same ground
+       the dashboard boots on. */
     background-image:
-      radial-gradient(900px 560px at 8% -10%, rgba(var(--accent-rgb),.13), transparent 56%),
-      radial-gradient(760px 480px at 100% 0%, rgba(120,140,255,.05), transparent 55%),
-      radial-gradient(1200px 800px at 50% 45%, transparent 60%, rgba(0,0,0,.5));
+      linear-gradient(rgba(0,229,255,.032) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,229,255,.032) 1px,transparent 1px),
+      radial-gradient(900px 560px at 50% -10%, rgba(0,229,255,.07), transparent 60%),
+      radial-gradient(1200px 800px at 50% 45%, transparent 55%, rgba(0,0,0,.5));
+    background-size:34px 34px,34px 34px,auto,auto;
   }
+  /* Scanlines over the glass: static, one painted layer, nothing per frame. */
+  body::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0,rgba(0,0,0,.15) 1px,
+      transparent 1px,transparent 3px);
+    opacity:.4}
   .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
     clip:rect(0,0,0,0);border:0}
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  ::selection{background:rgba(var(--accent-rgb),.35);color:#fff}
 
-  /* Two slow accent-derived glows, so the ground is alive without a canvas —
-     the login page must paint on the first frame, before any script runs. */
-  .glow{position:fixed;inset:0;z-index:0;filter:blur(90px);opacity:.5}
-  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%}
-  .glow::before{width:520px;height:520px;top:-160px;left:-120px;
-    background:radial-gradient(circle,var(--accent),transparent 65%);
-    animation:float1 14s ease-in-out infinite}
-  .glow::after{width:420px;height:420px;bottom:-140px;right:-100px;
-    background:radial-gradient(circle,var(--red-deep),transparent 65%);
-    animation:float2 18s ease-in-out infinite}
-  @keyframes float1{50%{transform:translate(120px,80px) scale(1.15)}}
-  @keyframes float2{50%{transform:translate(-100px,-60px) scale(1.1)}}
+  /* One static cold glow behind the card — the login page must paint on the
+     first frame, before any script runs, so nothing here animates. */
+  .glow{position:fixed;inset:0;z-index:0;
+    background:radial-gradient(560px 340px at 50% 42%,rgba(0,229,255,.10),transparent 70%),
+      radial-gradient(420px 300px at 12% 88%,rgba(var(--accent-rgb),.10),transparent 70%)}
 
   .card{
     position:relative;z-index:1;width:min(92vw,384px);padding:44px 34px 30px;
-    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 42%),var(--bg2);
-    border:1px solid var(--stroke);border-radius:var(--radius);
-    backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);
-    box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);
-    text-align:center;animation:rise .7s cubic-bezier(.16,1,.3,1) both;
-  }
+    background:rgba(8,13,16,.94);
+    border:1px solid rgba(0,229,255,.22);border-top:2px solid rgba(var(--accent-rgb),.7);
+    border-radius:var(--radius);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 44px rgba(0,229,255,.08);
+    text-align:center;animation:rise .7s cubic-bezier(.16,1,.3,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}}
   .logo{
-    width:66px;height:66px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;
-    color:#fff;background:linear-gradient(145deg,var(--red-soft),var(--red-deep));
-    box-shadow:0 10px 30px rgba(var(--accent-rgb),.45),inset 0 1px 0 rgba(255,255,255,.4);
+    width:66px;height:66px;margin:0 auto 18px;border-radius:10px;display:grid;place-items:center;
+    color:#fff;background:var(--accent);
+    box-shadow:0 0 26px rgba(var(--accent-rgb),.5),inset 0 0 0 1px rgba(255,255,255,.28);
     animation:pop .8s cubic-bezier(.16,1,.3,1) .1s both;
   }
   .logo .ic{width:32px;height:32px}
   @keyframes pop{from{opacity:0;transform:scale(.5) rotate(-12deg)}}
-  h1{font-size:22px;font-weight:750;letter-spacing:-.02em}
+  h1{font-size:20px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;
+    padding-inline-start:.3em}
   .sub{color:var(--muted);font-size:13px;margin:6px 0 26px}
 
   form{display:flex;flex-direction:column;gap:14px}
   .field{position:relative;display:flex;align-items:center}
   input{
     width:100%;padding:16px 52px 16px 18px;font-size:20px;letter-spacing:.5em;text-align:center;
-    color:var(--txt);background:rgba(255,255,255,.05);border:1px solid var(--stroke);
-    border-radius:16px;outline:none;
+    color:var(--txt);background:#05090b;border:1px solid rgba(0,229,255,.22);
+    border-radius:8px;outline:none;font-family:var(--mono);
     transition:border-color .25s,box-shadow .25s,background .25s;
     font-variant-numeric:tabular-nums;
   }
-  input::placeholder{letter-spacing:.2em;color:#5a5a5f}
+  input::placeholder{letter-spacing:.2em;color:#4f6169}
   input:focus{border-color:rgba(var(--accent-rgb),.6);
-    box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);background:rgba(255,255,255,.07)}
-  .toggle{position:absolute;right:8px;width:38px;height:38px;border-radius:10px;border:none;
+    box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18),0 0 18px rgba(var(--accent-rgb),.2);
+    background:#070c0f}
+  .toggle{position:absolute;right:8px;width:38px;height:38px;border-radius:6px;border:none;
     cursor:pointer;background:transparent;color:var(--muted);display:grid;place-items:center;
     transition:color .2s}
   .toggle:hover{color:var(--red-soft)}
   button[type=submit]{
-    min-height:52px;padding:0 16px;font-size:16px;font-weight:650;color:#fff;cursor:pointer;
-    background:linear-gradient(145deg,var(--red-soft),var(--red-deep));border:none;border-radius:16px;
+    min-height:52px;padding:0 16px;font-size:15px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:#fff;cursor:pointer;font-family:var(--mono);
+    background:var(--accent);border:none;border-radius:8px;
     transition:transform .25s,box-shadow .25s;
-    box-shadow:0 10px 26px rgba(var(--accent-rgb),.38),inset 0 1px 0 rgba(255,255,255,.36);
+    box-shadow:0 0 22px rgba(var(--accent-rgb),.4),inset 0 1px 0 rgba(255,255,255,.25);
     touch-action:manipulation;
   }
   button[type=submit]:hover{transform:translateY(-2px);
-    box-shadow:0 16px 40px rgba(var(--accent-rgb),.55),inset 0 1px 0 rgba(255,255,255,.42)}
+    box-shadow:0 0 36px rgba(var(--accent-rgb),.55),inset 0 1px 0 rgba(255,255,255,.3)}
   button[type=submit]:active{transform:translateY(0) scale(.99)}
   .foot{margin-top:22px;color:var(--muted);font-size:11.5px;letter-spacing:.03em}
   .foot b{color:var(--red-soft);font-weight:600}
