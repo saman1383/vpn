@@ -1912,6 +1912,30 @@
 const C = 2*Math.PI*50;
 const $=id=>document.getElementById(id);
 
+// ---- session expiry -------------------------------------------------------
+// A lost session used to surface as a raw "unauthorized" inside whatever
+// dialog was open: a red error under a create form whose real problem was
+// only that the page is no longer signed in. Sessions live for twelve hours
+// and die with the panel service (an update, a password or port change, a
+// reboot), so any tab left open past that point hit a wall of status codes on
+// its next action — or on the next four-second stats poll, with no hint of
+// what to do about it. Every API call now passes through this wrapper: a 401
+// means the session is gone, so the browser goes to the login page instead of
+// printing the code at the reader. Requests outside /api/ (the GitHub star
+// count) are left exactly as they were.
+const _fetch=window.fetch.bind(window);
+window.fetch=function(input,init){
+  const url=typeof input==='string'?input:(input&&input.url)||'';
+  const p=_fetch(input,init);
+  if(url.indexOf('/api/')===0){
+    return p.then(function(r){
+      if(r.status===401){ location.href='/login'; }
+      return r;
+    });
+  }
+  return p;
+};
+
 // ---- language ----
 //
 // The key of a translation is the English text itself. That costs a little

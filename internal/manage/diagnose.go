@@ -76,8 +76,18 @@ func systemChecks() []Check {
 		}
 		out = append(out, Check{Group: g, Name: "Binary", Level: lvl, Detail: app.BinPath, Fix: fix})
 	} else {
+		// The panel can be running from anywhere — a source build run in
+		// place, before `make install` has put it where the systemd units
+		// expect it. "Reinstall" alone sends people to reinstall a binary
+		// that is working; say where it is actually running from, and what
+		// closes the gap.
+		detail, fix := "missing at "+app.BinPath, "reinstall SamanTun"
+		if exe, err := os.Executable(); err == nil && exe != app.BinPath {
+			detail += " — running from " + exe
+			fix = "install it where the services expect it: sudo make install"
+		}
 		out = append(out, Check{Group: g, Name: "Binary", Level: CheckFail,
-			Detail: "missing at " + app.BinPath, Fix: "reinstall SamanTun"})
+			Detail: detail, Fix: fix})
 	}
 
 	// Running as root — everything here needs it.

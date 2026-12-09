@@ -21,22 +21,43 @@ import (
 const certDir = app.ConfigDir + "/certs"
 
 // certDirForWrite picks the directory new certificates are written to. The
-// system location (certDir) wins whenever it can be created — production runs
-// as root, so that is always the path there. When the process lacks the
-// permission (tests, a dev run as a non-root user), fall back to a per-user
-// cache directory instead of failing the whole operation.
+// system location (certDir) wins whenever it can actually be written —
+// production runs as root, so that is always the path there. When the process
+// lacks the permission (tests, a dev run as a non-root user against an
+// installed root-owned /etc/samantun), fall back to a per-user cache directory
+// instead of failing the whole operation.
+//
+// MkdirAll alone is not enough of a test: it reports success for a directory
+// that already exists even when the process cannot write into it, so a
+// root-owned certs/ directory sent non-root runs straight to an open() they
+// could not perform. A probe file answers the question that actually matters.
 func certDirForWrite() (string, error) {
-	if err := os.MkdirAll(certDir, 0755); err == nil {
+	mkdirErr := os.MkdirAll(certDir, 0755)
+	if mkdirErr == nil && dirWritable(certDir) {
 		return certDir, nil
-	} else if base, cerr := os.UserCacheDir(); cerr == nil {
+	}
+	if base, cerr := os.UserCacheDir(); cerr == nil {
 		fallback := filepath.Join(base, "samantun", "certs")
 		if ferr := os.MkdirAll(fallback, 0755); ferr == nil {
 			return fallback, nil
 		}
-		return "", err
-	} else {
-		return "", err
 	}
+	if mkdirErr == nil {
+		mkdirErr = fmt.Errorf("cannot write to %s", certDir)
+	}
+	return "", mkdirErr
+}
+
+// dirWritable reports whether a process can create files in dir.
+func dirWritable(dir string) bool {
+	f, err := os.CreateTemp(dir, ".write-test-*")
+	if err != nil {
+		return false
+	}
+	name := f.Name()
+	f.Close()
+	os.Remove(name)
+	return true
 }
 
 // EnsureSelfSignedCert generates (or reuses) a self-signed certificate/key pair
