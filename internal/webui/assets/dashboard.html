@@ -1493,6 +1493,108 @@
   </div>
 </div>
 
+<div class="modal" id="sstun" onclick="if(event.target===this)closeSS()">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sstitle" style="width:min(94vw,520px)">
+    <h3 id="sstitle" data-i18n>New Shadowsocks2022 tunnel</h3>
+    <p data-i18n>Shadowsocks2022 (SIP022): the abroad server exits traffic to the open internet, the Iran client exposes a local SOCKS5 for your panel's outbound. Pick the same cipher and password on both sides.</p>
+
+    <label for="ss-role" data-i18n>Side</label>
+    <select id="ss-role" onchange="ssSync()">
+      <option value="server" data-i18n>🌍 Server — abroad exit (listens for clients)</option>
+      <option value="client" data-i18n>🇮🇷 Client — Iran entry that exposes SOCKS5</option>
+    </select>
+
+    <label for="ss-name" data-i18n>Tunnel name</label>
+    <input id="ss-name" type="text" autocomplete="off" spellcheck="false" placeholder="ss-out" maxlength="40">
+
+    <label for="ss-method" data-i18n>Cipher (must match both ends)</label>
+    <select id="ss-method" class="sel">
+      <option value="2022-blake3-aes-128-gcm">2022-blake3-aes-128-gcm (default)</option>
+      <option value="2022-blake3-aes-256-gcm">2022-blake3-aes-256-gcm</option>
+      <option value="2022-blake3-chacha20-poly1305">2022-blake3-chacha20-poly1305</option>
+    </select>
+
+    <label for="ss-pass" data-i18n>Password (base64 key)</label>
+    <input id="ss-pass" type="password" autocomplete="new-password" spellcheck="false" placeholder="">
+
+    <div id="ss-server-fields">
+      <label for="ss-port" data-i18n>Listen port</label>
+      <input id="ss-port" type="number" min="1" max="65535" step="1" placeholder="8388">
+      <p class="hint" style="margin:-8px 0 14px;font-size:11.5px;color:var(--muted2)" data-i18n>Leave the password blank to generate a fresh key — it is shown once after creation, copy it into the client form.</p>
+    </div>
+
+    <div id="ss-client-fields" style="display:none">
+      <label for="ss-host" data-i18n>Server IP or domain</label>
+      <input id="ss-host" type="text" autocomplete="off" spellcheck="false" placeholder="1.2.3.4">
+
+      <label for="ss-serverport" data-i18n>Server port</label>
+      <input id="ss-serverport" type="number" min="1" max="65535" step="1" placeholder="8388">
+
+      <label for="ss-socksport" data-i18n>Local SOCKS5 port</label>
+      <input id="ss-socksport" type="number" min="1" max="65535" step="1" placeholder="1080">
+      <p class="hint" style="margin:-8px 0 14px;font-size:11.5px;color:var(--muted2)" data-i18n>The SOCKS5 proxy binds to 127.0.0.1 — set it as an outbound in your panel (x-ui / 3x-ui) on this same server.</p>
+    </div>
+
+    <div id="ss-msg" class="msg"></div>
+    <div class="actions" style="margin-top:6px">
+      <button class="btn-ghost" onclick="closeSS()" data-i18n>Close</button>
+      <button class="btn-primary" id="ss-submit" onclick="submitSS()" data-i18n>Create tunnel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="trojantun" onclick="if(event.target===this)closeTrojan()">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="tjtitle" style="width:min(94vw,520px)">
+    <h3 id="tjtitle" data-i18n>New Trojan tunnel</h3>
+    <p data-i18n>Trojan wraps the proxy in TLS so the connection looks like ordinary HTTPS to DPI. The abroad server terminates TLS; the Iran client exposes a local SOCKS5. Both sides must use the same password.</p>
+
+    <label for="tj-role" data-i18n>Side</label>
+    <select id="tj-role" onchange="tjSync()">
+      <option value="server" data-i18n>🌍 Server — abroad exit (terminates TLS)</option>
+      <option value="client" data-i18n>🇮🇷 Client — Iran entry that exposes SOCKS5</option>
+    </select>
+
+    <label for="tj-name" data-i18n>Tunnel name</label>
+    <input id="tj-name" type="text" autocomplete="off" spellcheck="false" placeholder="trojan-out" maxlength="40">
+
+    <label for="tj-pass" data-i18n>Password (same on both ends)</label>
+    <input id="tj-pass" type="password" autocomplete="new-password" spellcheck="false" placeholder="">
+
+    <div id="tj-server-fields">
+      <label for="tj-port" data-i18n>Listen port</label>
+      <input id="tj-port" type="number" min="1" max="65535" step="1" placeholder="443">
+
+      <label for="tj-sni" data-i18n>Certificate name (SAN — optional)</label>
+      <input id="tj-sni" type="text" autocomplete="off" spellcheck="false" placeholder="vpn.example.com">
+      <p class="hint" style="margin:-8px 0 14px;font-size:11.5px;color:var(--muted2)" data-i18n>Leave the certificate fields empty to auto-generate a self-signed pair for this tunnel; paste your own PEM paths to use a real certificate.</p>
+
+      <label for="tj-cert" data-i18n>Certificate file (optional)</label>
+      <input id="tj-cert" type="text" autocomplete="off" spellcheck="false" placeholder="/etc/samantun/certs/fullchain.pem">
+
+      <label for="tj-key" data-i18n>Private key file (optional)</label>
+      <input id="tj-key" type="text" autocomplete="off" spellcheck="false" placeholder="/etc/samantun/certs/privkey.pem">
+    </div>
+
+    <div id="tj-client-fields" style="display:none">
+      <label for="tj-host" data-i18n>Server IP or domain (used as SNI)</label>
+      <input id="tj-host" type="text" autocomplete="off" spellcheck="false" placeholder="vpn.example.com">
+
+      <label for="tj-serverport" data-i18n>Server port</label>
+      <input id="tj-serverport" type="number" min="1" max="65535" step="1" placeholder="443">
+
+      <label for="tj-socksport" data-i18n>Local SOCKS5 port</label>
+      <input id="tj-socksport" type="number" min="1" max="65535" step="1" placeholder="1080">
+      <p class="hint" style="margin:-8px 0 14px;font-size:11.5px;color:var(--muted2)" data-i18n>The SOCKS5 proxy binds to 127.0.0.1 — set it as an outbound in your panel (x-ui / 3x-ui) on this same server.</p>
+    </div>
+
+    <div id="tj-msg" class="msg"></div>
+    <div class="actions" style="margin-top:6px">
+      <button class="btn-ghost" onclick="closeTrojan()" data-i18n>Close</button>
+      <button class="btn-primary" id="tj-submit" onclick="submitTrojan()" data-i18n>Create tunnel</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="hedtun" onclick="if(event.target===this)closeHedioum()">
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="hedtitle" style="width:min(94vw,520px)">
     <h3 id="hedtitle" data-i18n>New Hedioum tunnel</h3>
@@ -2210,6 +2312,26 @@ const FA={
   "New Packet tunnel":"تونل پکت جدید",
   "Edit Packet tunnel":"ویرایش تونل پکت",
   "New SSH tunnel":"تونل SSH جدید",
+  "Server port":"پورت سرور",
+  "New Shadowsocks2022 tunnel":"تونل Shadowsocks2022 جدید",
+  "Shadowsocks2022 (SIP022): the abroad server exits traffic to the open internet, the Iran client exposes a local SOCKS5 for your panel's outbound. Pick the same cipher and password on both sides.":"Shadowsocks2022 (SIP022): سرور خارجی ترافیک را به اینترنت آزاد خروج می‌دهد و کلاینت ایران یک SOCKS5 محلی برای اوت‌باند پنل نمایش می‌دهد. رمز و پسورد یکسان را در هر دو سمت انتخاب کن.",
+  "🌍 Server — abroad exit (listens for clients)":"🌍 سرور — خروجی خارج (برای کلاینت‌ها گوش می‌دهد)",
+  "🇮🇷 Client — Iran entry that exposes SOCKS5":"🇮🇷 کلاینت — ورودی ایران که SOCKS5 می‌دهد",
+  "🌍 Server — abroad exit (terminates TLS)":"🌍 سرور — خروجی خارج (TLS را خاتمه می‌دهد)",
+  "Cipher (must match both ends)":"رمز (در هر دو سمت باید یکسان باشد)",
+  "Password (base64 key)":"پسورد (کلید base64)",
+  "Leave the password blank to generate a fresh key — it is shown once after creation, copy it into the client form.":"برای ساخت کلید تازه، پسورد را خالی بگذار — بعد از ساخت یک بار نمایش داده می‌شود، در فرم کلاینت کپی‌اش کن.",
+  "New Trojan tunnel":"تونل Trojan جدید",
+  "Trojan wraps the proxy in TLS so the connection looks like ordinary HTTPS to DPI. The abroad server terminates TLS; the Iran client exposes a local SOCKS5. Both sides must use the same password.":"Trojan پراکسی را در TLS می‌پیچد تا اتصال برای DPI مثل HTTPS معمولی دیده شود. سرور خارجی TLS را خاتمه می‌دهد؛ کلاینت ایران SOCKS5 محلی می‌دهد. هر دو سمت باید یک پسورد داشته باشند.",
+  "Password (same on both ends)":"پسورد (یکسان در هر دو سمت)",
+  "Certificate name (SAN — optional)":"نام گواهی (SAN — اختیاری)",
+  "Leave the certificate fields empty to auto-generate a self-signed pair for this tunnel; paste your own PEM paths to use a real certificate.":"برای ساخت خودکار جفت گواهی self-signed برای همین تونل، فیلدهای گواهی را خالی بگذار؛ برای استفاده از گواهی واقعی، مسیرهای PEM خودت را بگذار.",
+  "Certificate file (optional)":"فایل گواهی (اختیاری)",
+  "Private key file (optional)":"فایل کلید خصوصی (اختیاری)",
+  "Server IP or domain (used as SNI)":"آی‌پی یا دامنهٔ سرور (به‌عنوان SNI)",
+  "Edit Shadowsocks2022 tunnel":"ویرایش تونل Shadowsocks2022",
+  "Edit Trojan tunnel":"ویرایش تونل Trojan",
+  "created — copy the password into the client form.":"ساخته شد — پسورد را در فرم کلاینت کپی کن.",
   "Instances":"اینستنس‌ها",
   "New":"جدید",
   "Tester":"تستر",
@@ -2817,6 +2939,8 @@ function trLabel(t){
   if(t==='packet') return 'Packet';
   if(t==='ssh') return 'SSH';
   if(t==='hedioum') return 'Hedioum';
+  if(t==='shadowsocks') return 'Shadowsocks2022';
+  if(t==='trojan') return 'Trojan';
   if(t==='xdi') return 'xDi (ICMP)';
   if(t==='spoof') return 'IP Spoofing';
   if(t==='pck') return 'TCP + PCK';
@@ -3237,7 +3361,17 @@ const TUN_TYPES=[
   {id:'packet', name:'Packet', ready:true, kind:'direct', desc:{en:'Raw-packet tunnel — bypasses the kernel stack.', fa:'تونل پکت خام — دور زدن لایهٔ کرنل.'}},
   {id:'wireguard', name:'WireGuard', ready:true, kind:'direct', desc:{en:'VPN egress + SOCKS5 outbound.', fa:'خروج VPN + اوت‌باند SOCKS5.'}},
   {id:'ssh', name:'SSH', ready:true, kind:'direct', desc:{en:'SOCKS5 over SSH — quick egress with a password.', fa:'SOCKS5 روی SSH — خروج سریع با پسورد.'}},
-  {id:'hedioum', name:'Hedioum', ready:true, kind:'direct', desc:{en:'Pooled SOCKS5 over camouflaged pipes (SSH/TLS).', fa:'SOCKS5 روی پایپ‌های استتارشده و استخر پویا (SSH/TLS).'}}
+  {id:'hedioum', name:'Hedioum', ready:true, kind:'direct', desc:{en:'Pooled SOCKS5 over camouflaged pipes (SSH/TLS).', fa:'SOCKS5 روی پایپ‌های استتارشده و استخر پویا (SSH/TLS).'}},
+  // Standalone transport cards: each opens the Backhaul form with that
+  // transport already selected — same engine, same two-sided flow.
+  {id:'quic', name:'QUIC', ready:true, kind:'reverse', transport:'quic', desc:{en:'Backhaul over QUIC (UDP) — fast on lossy links.', fa:'بک‌هال روی QUIC (UDP) — سریع روی لینک‌های پرنویز.'}},
+  {id:'xdi', name:'xDi', ready:true, kind:'reverse', transport:'xdi', desc:{en:'Backhaul over ICMP (xDi) — for paths that throttle TCP/UDP.', fa:'بک‌هال روی ICMP (xDi) — برای مسیرهایی که TCP/UDP را محدود می‌کنند.'}},
+  {id:'spoof', name:'Spoof', ready:true, kind:'reverse', transport:'spoof', desc:{en:'Backhaul with IP-spoofed packets.', fa:'بک‌هال با پکت‌های IP اسپوف‌شده.'}},
+  {id:'pck', name:'PCK', ready:true, kind:'reverse', transport:'pck', desc:{en:'Backhaul TCP with PCK flag shaping.', fa:'بک‌هال TCP با شکل‌دهی فلگ PCK.'}},
+  {id:'stealth', name:'Stealth', ready:true, kind:'reverse', transport:'stealth', desc:{en:'Backhaul TCP + Stealth — slips past simple DPI.', fa:'بک‌هال TCP + Stealth — عبور از DPI ساده.'}},
+  // Direct proxy tunnels with their own engines.
+  {id:'ss', name:'Shadowsocks2022', ready:true, kind:'direct', desc:{en:'Modern AEAD proxy — Iran client exposes SOCKS5, abroad server exits.', fa:'پراکسی AEAD مدرن — کلاینت ایران SOCKS5 می‌دهد، سرور خارجی خروج است.'}},
+  {id:'trojan', name:'Trojan', ready:true, kind:'direct', desc:{en:'TLS-camouflaged proxy — looks like ordinary HTTPS to DPI.', fa:'پراکسی استتارشدهٔ TLS — برای DPI مثل HTTPS معمولی دیده می‌شود.'}}
 ];
 function openChooser(){
   const g=$('typegrid'); g.innerHTML='';
@@ -3280,6 +3414,10 @@ function closeTut(){ $('tut').classList.remove('on'); }
 function tutBack(){ closeTut(); openChooser(); }
 function tutProceed(){
   closeTut();
+  // Standalone transport cards reuse the generic Backhaul form with the
+  // transport preselected — same engine, one less thing to pick.
+  const tcard=TUN_TYPES.find(function(x){return x.id===tutType;});
+  if(tcard&&tcard.transport){ openNewTunnel(tcard.transport); return; }
   if(tutType==='amin') openNewTunnel();
   else if(tutType==='frp') openFrp();
   else if(tutType==='rathole') openRathole();
@@ -3287,6 +3425,8 @@ function tutProceed(){
   else if(tutType==='packet') openPacket();
   else if(tutType==='ssh') openSSH();
   else if(tutType==='hedioum') openHedioum();
+  else if(tutType==='ss') openSSDlg();
+  else if(tutType==='trojan') openTrojanDlg();
 }
 
 // WireGuard is not a reverse tunnel, so it has its own form: a server generates
@@ -3582,6 +3722,164 @@ async function submitSSH(){
   }catch(e){ sshMsg(T('Network error.'),true); btn.disabled=false; }
 }
 
+// Shadowsocks2022: a two-sided direct proxy — the abroad server exits to the
+// open internet, the Iran client exposes a local SOCKS5. One form, a side
+// selector, and the cipher/password shared by both ends.
+let ssEditMode='';
+function ssSync(){
+  const role=$('ss-role').value;
+  if($('ss-server-fields')) $('ss-server-fields').style.display=role==='server'?'':'none';
+  if($('ss-client-fields')) $('ss-client-fields').style.display=role==='client'?'':'none';
+}
+function openSSDlg(){
+  $('sstitle').textContent=T('New Shadowsocks2022 tunnel');
+  ssMsg('');
+  ssEditMode='';
+  $('ss-submit').disabled=false; $('ss-submit').textContent=T('Create tunnel');
+  ['ss-name','ss-pass','ss-port','ss-host','ss-serverport','ss-socksport'].forEach(id=>{ if($(id)) $(id).value=''; });
+  $('ss-name').readOnly=false;
+  $('ss-method').value='2022-blake3-aes-128-gcm';
+  $('ss-pass').placeholder='';
+  $('ss-role').value='server'; $('ss-role').disabled=false;
+  ssSync();
+  $('sstun').classList.add('on');
+}
+async function openSSEdit(name){
+  let d;
+  try{
+    const r=await fetch('/api/ss/get?name='+encodeURIComponent(name));
+    if(!r.ok){ toast((await r.text())||T('Could not load the tunnel.'),true); return; }
+    d=await r.json();
+  }catch(e){ toast(T('Network error.'),true); return; }
+  closeDetails();
+  openSSDlg();
+  ssEditMode=name;
+  $('sstitle').textContent=T('Edit Shadowsocks2022 tunnel');
+  $('ss-submit').textContent=T('Save changes');
+  const nm=$('ss-name'); nm.value=name; nm.readOnly=true;
+  $('ss-role').value=d.role||'server'; $('ss-role').disabled=true;
+  $('ss-method').value=d.method||'2022-blake3-aes-128-gcm';
+  if(d.role==='server'){
+    $('ss-port').value=d.listenPort||'';
+  }else{
+    $('ss-host').value=d.serverAddr||'';
+    $('ss-serverport').value=d.serverPort||'';
+    $('ss-socksport').value=d.socksPort||'';
+  }
+  $('ss-pass').placeholder=T('leave blank to keep the current password');
+  ssSync();
+  $('sstun').classList.add('on');
+}
+function closeSS(){ $('sstun').classList.remove('on'); }
+function ssMsg(text,isErr){ const m=$('ss-msg'); m.textContent=text||''; m.className='msg'+(text?(isErr?' err':' ok'):''); }
+async function submitSS(){
+  const name=$('ss-name').value.trim();
+  if(!name){ ssMsg(T('A tunnel name is required.'),true); return; }
+  const editing=!!ssEditMode;
+  const role=$('ss-role').value;
+  const btn=$('ss-submit'); btn.disabled=true; ssMsg(editing?T('Saving…'):T('Creating…'));
+  try{
+    let req;
+    if(role==='server'){
+      req={name, listenPort:parseInt($('ss-port').value,10)||0, method:$('ss-method').value,
+        password:$('ss-pass').value, edit:editing};
+    }else{
+      req={name, host:$('ss-host').value.trim(), serverPort:parseInt($('ss-serverport').value,10)||0,
+        method:$('ss-method').value, password:$('ss-pass').value,
+        socksPort:parseInt($('ss-socksport').value,10)||0, edit:editing};
+    }
+    const r=await fetch(role==='server'?'/api/ss/server':'/api/ss/client',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    if(!r.ok){ ssMsg((await r.text())||('HTTP '+r.status),true); btn.disabled=false; return; }
+    const res=await r.json();
+    closeSS(); loadTunnels(); go('control');
+    if(editing){ toast('“'+name+'” '+T('saved.')); }
+    else if(role==='server' && res.password){
+      // The generated key is shown once — the client needs it — so it gets
+      // the same copy dialog the Backhaul token uses.
+      $('cdmsg').textContent='“'+name+'” '+T('created — copy the password into the client form.');
+      $('cdtok').value=res.password;
+      $('cdtokwrap').style.display='';
+      $('created').classList.add('on');
+    }else{
+      toast('“'+name+'” '+T('created.'));
+    }
+  }catch(e){ ssMsg(T('Network error.'),true); btn.disabled=false; }
+}
+
+// Trojan: same two-sided shape as Shadowsocks, wrapped in TLS. The server
+// terminates TLS (self-signed pair generated when no cert is given); the
+// client dials with SNI = the server address.
+let tjEditMode='';
+function tjSync(){
+  const role=$('tj-role').value;
+  if($('tj-server-fields')) $('tj-server-fields').style.display=role==='server'?'':'none';
+  if($('tj-client-fields')) $('tj-client-fields').style.display=role==='client'?'':'none';
+}
+function openTrojanDlg(){
+  $('tjtitle').textContent=T('New Trojan tunnel');
+  tjMsg('');
+  tjEditMode='';
+  $('tj-submit').disabled=false; $('tj-submit').textContent=T('Create tunnel');
+  ['tj-name','tj-pass','tj-port','tj-sni','tj-cert','tj-key','tj-host','tj-serverport','tj-socksport'].forEach(id=>{ if($(id)) $(id).value=''; });
+  $('tj-name').readOnly=false;
+  $('tj-pass').placeholder='';
+  $('tj-role').value='server'; $('tj-role').disabled=false;
+  tjSync();
+  $('trojantun').classList.add('on');
+}
+async function openTrojanEdit(name){
+  let d;
+  try{
+    const r=await fetch('/api/trojan/get?name='+encodeURIComponent(name));
+    if(!r.ok){ toast((await r.text())||T('Could not load the tunnel.'),true); return; }
+    d=await r.json();
+  }catch(e){ toast(T('Network error.'),true); return; }
+  closeDetails();
+  openTrojanDlg();
+  tjEditMode=name;
+  $('tjtitle').textContent=T('Edit Trojan tunnel');
+  $('tj-submit').textContent=T('Save changes');
+  const nm=$('tj-name'); nm.value=name; nm.readOnly=true;
+  $('tj-role').value=d.role||'server'; $('tj-role').disabled=true;
+  if(d.role==='server'){
+    $('tj-port').value=d.listenPort||'';
+    $('tj-sni').value='';
+    $('tj-cert').value=d.certFile||'';
+    $('tj-key').value=d.keyFile||'';
+  }else{
+    $('tj-host').value=d.serverAddr||'';
+    $('tj-serverport').value=d.serverPort||'';
+    $('tj-socksport').value=d.socksPort||'';
+  }
+  $('tj-pass').placeholder=T('leave blank to keep the current password');
+  tjSync();
+  $('trojantun').classList.add('on');
+}
+function closeTrojan(){ $('trojantun').classList.remove('on'); }
+function tjMsg(text,isErr){ const m=$('tj-msg'); m.textContent=text||''; m.className='msg'+(text?(isErr?' err':' ok'):''); }
+async function submitTrojan(){
+  const name=$('tj-name').value.trim();
+  if(!name){ tjMsg(T('A tunnel name is required.'),true); return; }
+  const editing=!!tjEditMode;
+  const role=$('tj-role').value;
+  const btn=$('tj-submit'); btn.disabled=true; tjMsg(editing?T('Saving…'):T('Creating…'));
+  try{
+    let req;
+    if(role==='server'){
+      req={name, listenPort:parseInt($('tj-port').value,10)||0, password:$('tj-pass').value,
+        sni:$('tj-sni').value.trim(), certFile:$('tj-cert').value.trim(), keyFile:$('tj-key').value.trim(),
+        edit:editing};
+    }else{
+      req={name, host:$('tj-host').value.trim(), serverPort:parseInt($('tj-serverport').value,10)||0,
+        password:$('tj-pass').value, socksPort:parseInt($('tj-socksport').value,10)||0, edit:editing};
+    }
+    const r=await fetch(role==='server'?'/api/trojan/server':'/api/trojan/client',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});
+    if(!r.ok){ tjMsg((await r.text())||('HTTP '+r.status),true); btn.disabled=false; return; }
+    closeTrojan(); loadTunnels(); go('control');
+    toast('“'+name+'” '+(editing?T('saved.'):T('created.')));
+  }catch(e){ tjMsg(T('Network error.'),true); btn.disabled=false; }
+}
+
 // Tutorials shown before the create form. _soon builds a short placeholder for
 // the types that are not buildable yet.
 const TUTORIALS={
@@ -3724,6 +4022,137 @@ const TUTORIALS={
       '<p>هر دو سمت باید از <b>استتار و توکن یکسان</b> استفاده کنند. استخر خودش با بار زیاد و کم می‌شود.</p>'+
       '<p><span style="opacity:.8">موتور با اجازه از <b>Hedioum Pool Tunnel</b> ساختهٔ hedioum vendor شده است.</span></p>'+
       '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  quic:{title:{en:'QUIC (Backhaul) — setup guide', fa:'QUIC (Backhaul) — راهنمای راه‌اندازی'},body:{
+    en:'<p>This card opens the <b>Backhaul</b> form with the transport already set to <b>QUIC</b> — a UDP-based transport that stays fast on lossy, high-latency links.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🇮🇷 Iran server</b> — the entry point; it exposes the ports and must have its <b>UDP tunnel port</b> open.</li>'+
+      '<li><b>🌍 Abroad / kharej</b> — runs the real service and dials out to the Iran server.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>Iran server</b> first: transport is preselected — set the tunnel port and the exposed ports, then copy the generated <b>token</b>.</li>'+
+      '<li>Create the <b>abroad</b> side with the same IP, tunnel port and token; QUIC stays selected on both ends.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p>این کارت فرم <b>Backhaul</b> را با ترنسپورت <b>QUIC</b> باز می‌کند — ترنسپورت مبتنی بر UDP که روی لینک‌های پرنویز و پرتاخیر سریع می‌ماند.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🇮🇷 سرور ایران</b> — نقطهٔ ورود؛ پورت‌ها را نمایش می‌دهد و باید <b>پورت UDP تونل</b>‌اش باز باشد.</li>'+
+      '<li><b>🌍 خارج / kharej</b> — سرویس واقعی را اجرا می‌کند و به سرور ایران dial می‌زند.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور ایران</b> را بساز: ترنسپورت از قبل انتخاب است — پورت تونل و پورت‌های نمایش‌داده‌شده را بگذار و <b>توکن</b> را کپی کن.</li>'+
+      '<li>سمت <b>خارج</b> را با همان آی‌پی، پورت تونل و توکن بساز؛ QUIC در هر دو سمت باقی می‌ماند.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  xdi:{title:{en:'xDi / ICMP (Backhaul) — setup guide', fa:'xDi / ICMP (Backhaul) — راهنمای راه‌اندازی'},body:{
+    en:'<p>This card opens the <b>Backhaul</b> form with the transport preselected to <b>xDi</b> — the ICMP-based transport, for paths where TCP and UDP are throttled or reset.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🇮🇷 Iran server</b> — the entry point; it exposes the ports and answers the ICMP-based tunnel.</li>'+
+      '<li><b>🌍 Abroad / kharej</b> — runs the real service and dials out to the Iran server.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>Iran server</b> first: transport is preselected — set the tunnel port and the exposed ports, then copy the generated <b>token</b>.</li>'+
+      '<li>Create the <b>abroad</b> side with the same IP, tunnel port and token.</li>'+
+      '<li>Both ends must use the <b>same transport and token</b>.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p>این کارت فرم <b>Backhaul</b> را با ترنسپورت <b>xDi</b> باز می‌کند — ترنسپورت مبتنی بر ICMP، برای مسیرهایی که TCP و UDP را محدود یا قطع می‌کنند.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🇮🇷 سرور ایران</b> — نقطهٔ ورود؛ پورت‌ها را نمایش می‌دهد و تونل مبتنی بر ICMP را پاسخ می‌دهد.</li>'+
+      '<li><b>🌍 خارج / kharej</b> — سرویس واقعی را اجرا می‌کند و به سرور ایران dial می‌زند.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور ایران</b> را بساز: ترنسپورت از قبل انتخاب است — پورت تونل و پورت‌ها را بگذار و <b>توکن</b> را کپی کن.</li>'+
+      '<li>سمت <b>خارج</b> را با همان آی‌پی، پورت تونل و توکن بساز.</li>'+
+      '<li>هر دو سمت باید <b>ترنسپورت و توکن یکسان</b> داشته باشند.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  spoof:{title:{en:'IP Spoofing (Backhaul) — setup guide', fa:'IP Spoofing (Backhaul) — راهنمای راه‌اندازی'},body:{
+    en:'<p>This card opens the <b>Backhaul</b> form with the transport preselected to <b>Spoof</b> — IP-spoofed packets for links that filter plain TCP relays.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🇮🇷 Iran server</b> — the entry point; it exposes the ports.</li>'+
+      '<li><b>🌍 Abroad / kharej</b> — runs the real service and dials out to the Iran server.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>Iran server</b> first: transport is preselected — set the tunnel port and the exposed ports, then copy the generated <b>token</b>.</li>'+
+      '<li>Create the <b>abroad</b> side with the same IP, tunnel port and token.</li>'+
+      '<li>Both ends must use the <b>same transport and token</b>.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p>این کارت فرم <b>Backhaul</b> را با ترنسپورت <b>Spoof</b> باز می‌کند — پکت‌های IP اسپوف‌شده برای مسیرهایی که رلهٔ TCP ساده را فیلتر می‌کنند.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🇮🇷 سرور ایران</b> — نقطهٔ ورود؛ پورت‌ها را نمایش می‌دهد.</li>'+
+      '<li><b>🌍 خارج / kharej</b> — سرویس واقعی را اجرا می‌کند و به سرور ایران dial می‌زند.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور ایران</b> را بساز: ترنسپورت از قبل انتخاب است — پورت تونل و پورت‌ها را بگذار و <b>توکن</b> را کپی کن.</li>'+
+      '<li>سمت <b>خارج</b> را با همان آی‌پی، پورت تونل و توکن بساز.</li>'+
+      '<li>هر دو سمت باید <b>ترنسپورت و توکن یکسان</b> داشته باشند.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  pck:{title:{en:'TCP + PCK (Backhaul) — setup guide', fa:'TCP + PCK (Backhaul) — راهنمای راه‌اندازی'},body:{
+    en:'<p>This card opens the <b>Backhaul</b> form with the transport preselected to <b>PCK</b> — plain TCP shaped with PCK flag patterns to look like a different protocol.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🇮🇷 Iran server</b> — the entry point; it exposes the ports.</li>'+
+      '<li><b>🌍 Abroad / kharej</b> — runs the real service and dials out to the Iran server.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>Iran server</b> first: transport is preselected — set the tunnel port and the exposed ports, then copy the generated <b>token</b>.</li>'+
+      '<li>Create the <b>abroad</b> side with the same IP, tunnel port and token.</li>'+
+      '<li>Both ends must use the <b>same transport and token</b>.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p>این کارت فرم <b>Backhaul</b> را با ترنسپورت <b>PCK</b> باز می‌کند — TCP ساده با الگوی فلگ‌های PCK که شبیه پروتکل دیگری دیده شود.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🇮🇷 سرور ایران</b> — نقطهٔ ورود؛ پورت‌ها را نمایش می‌دهد.</li>'+
+      '<li><b>🌍 خارج / kharej</b> — سرویس واقعی را اجرا می‌کند و به سرور ایران dial می‌زند.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور ایران</b> را بساز: ترنسپورت از قبل انتخاب است — پورت تونل و پورت‌ها را بگذار و <b>توکن</b> را کپی کن.</li>'+
+      '<li>سمت <b>خارج</b> را با همان آی‌پی، پورت تونل و توکن بساز.</li>'+
+      '<li>هر دو سمت باید <b>ترنسپورت و توکن یکسان</b> داشته باشند.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  stealth:{title:{en:'TCP + Stealth (Backhaul) — setup guide', fa:'TCP + Stealth (Backhaul) — راهنمای راه‌اندازی'},body:{
+    en:'<p>This card opens the <b>Backhaul</b> form with the transport preselected to <b>Stealth</b> — TCP wrapped to slip past simple DPI that resets plain relays.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🇮🇷 Iran server</b> — the entry point; it exposes the ports.</li>'+
+      '<li><b>🌍 Abroad / kharej</b> — runs the real service and dials out to the Iran server.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>Iran server</b> first: transport is preselected — set the tunnel port and the exposed ports, then copy the generated <b>token</b>.</li>'+
+      '<li>Create the <b>abroad</b> side with the same IP, tunnel port and token.</li>'+
+      '<li>Both ends must use the <b>same transport and token</b>.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p>این کارت فرم <b>Backhaul</b> را با ترنسپورت <b>Stealth</b> باز می‌کند — TCP پیچیده‌شده برای عبور از DPI ساده‌ای که رله‌های ساده را ریست می‌کند.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🇮🇷 سرور ایران</b> — نقطهٔ ورود؛ پورت‌ها را نمایش می‌دهد.</li>'+
+      '<li><b>🌍 خارج / kharej</b> — سرویس واقعی را اجرا می‌کند و به سرور ایران dial می‌زند.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور ایران</b> را بساز: ترنسپورت از قبل انتخاب است — پورت تونل و پورت‌ها را بگذار و <b>توکن</b> را کپی کن.</li>'+
+      '<li>سمت <b>خارج</b> را با همان آی‌پی، پورت تونل و توکن بساز.</li>'+
+      '<li>هر دو سمت باید <b>ترنسپورت و توکن یکسان</b> داشته باشند.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  ss:{title:{en:'Shadowsocks2022 — setup guide', fa:'Shadowsocks2022 — راهنمای راه‌اندازی'},body:{
+    en:'<p><b>Shadowsocks2022</b> is a direct proxy tunnel speaking the SIP022 <code>2022-blake3-*</code> ciphers: the abroad server exits traffic to the open internet, the Iran client exposes a local SOCKS5.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🌍 Abroad server</b> — listens on a public port. Leaving the password blank generates a fresh base64 key that is shown once.</li>'+
+      '<li><b>🇮🇷 Iran client</b> — dials the server and exposes <code>127.0.0.1:SOCKS5</code>; point your panel (x-ui / 3x-ui) outbound at it.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>server</b> abroad: name, listen port, cipher — copy the generated <b>password</b>.</li>'+
+      '<li>Create the <b>client</b> in Iran: server IP, server port, the <b>same cipher and password</b>, and a local SOCKS5 port.</li>'+
+      '<li>Both ends must use the <b>same method and password</b>. TCP only — the SOCKS5 answers CONNECT.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p><b>Shadowsocks2022</b> یک تانل پراکسی مستقیم با رمزهای SIP022 با پیشوند <code>2022-blake3-</code> است: سرور خارجی ترافیک را به اینترنت آزاد خروج می‌دهد و کلاینت ایران یک SOCKS5 محلی نمایش می‌دهد.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🌍 سرور خارج</b> — روی یک پورت عمومی گوش می‌دهد. خالی گذاشتن پسورد یک کلید base64 تازه می‌سازد که فقط یک بار نمایش داده می‌شود.</li>'+
+      '<li><b>🇮🇷 کلاینت ایران</b> — به سرور وصل می‌شود و <code>127.0.0.1:SOCKS5</code> می‌دهد؛ اوت‌باند پنل (x-ui / 3x-ui) را به آن اشاره کن.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور</b> را در خارج بساز: نام، پورت گوش‌دادن، رمز — <b>پسورد</b> ساخته‌شده را کپی کن.</li>'+
+      '<li>سپس <b>کلاینت</b> را در ایران بساز: آی‌پی سرور، پورت سرور، <b>همان رمز و پسورد</b> و پورت SOCKS5 محلی.</li>'+
+      '<li>هر دو سمت باید <b>method و پسورد یکسان</b> داشته باشند. فقط TCP — پاسخ SOCKS5 فقط CONNECT است.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
+  trojan:{title:{en:'Trojan — setup guide', fa:'Trojan — راهنمای راه‌اندازی'},body:{
+    en:'<p><b>Trojan</b> is a direct proxy tunnel wrapped in TLS: to a DPI probe the connection looks like ordinary HTTPS to an ordinary site. The password travels only as its SHA-224 inside the encrypted stream.</p>'+
+      '<h4>The two sides</h4><ul>'+
+      '<li><b>🌍 Abroad server</b> — terminates TLS on a public port. A self-signed certificate is generated automatically; supply your own cert/key if you have one.</li>'+
+      '<li><b>🇮🇷 Iran client</b> — exposes <code>127.0.0.1:SOCKS5</code> and dials the server with SNI = the server address.</li></ul>'+
+      '<h4>Steps</h4><ol>'+
+      '<li>Create the <b>server</b> abroad: name, listen port (443 looks most ordinary), and a strong shared password.</li>'+
+      '<li>Create the <b>client</b> in Iran: server IP/domain, server port, the <b>same password</b>, and a local SOCKS5 port.</li>'+
+      '<li>For the cleanest camouflage point a domain at the server and use it as the server address. TCP only.</li></ol>'+
+      '<p>Close this guide to open the form.</p>',
+    fa:'<p><b>Trojan</b> یک تانل پراکسی مستقیم پیچیده‌شده در TLS است: برای یک بررسی‌گر DPI اتصال مثل HTTPS معمولی به یک سایت معمولی دیده می‌شود. پسورد فقط به‌صورت SHA-224 داخل جریان رمزنگاری‌شده حرکت می‌کند.</p>'+
+      '<h4>دو سمت</h4><ul>'+
+      '<li><b>🌍 سرور خارج</b> — TLS را روی یک پورت عمومی خاتمه می‌دهد. گواهی self-signed خودکار ساخته می‌شود؛ اگر گواهی داری خودت را بده.</li>'+
+      '<li><b>🇮🇷 کلاینت ایران</b> — <code>127.0.0.1:SOCKS5</code> می‌دهد و با SNI = آدرس سرور به آن وصل می‌شود.</li></ul>'+
+      '<h4>مراحل</h4><ol>'+
+      '<li>اول <b>سرور</b> را در خارج بساز: نام، پورت (۴۴۳ معمولی‌تر به نظر می‌رسد) و یک پسورد مشترک قوی.</li>'+
+      '<li>سپس <b>کلاینت</b> را در ایران بساز: دامنه/آی‌پی سرور، پورت سرور، <b>همان پسورد</b> و پورت SOCKS5 محلی.</li>'+
+      '<li>برای استتار تمیزتر، یک دامنه را به سرور اشاره کن و همان را به‌عنوان آدرس سرور بگذار. فقط TCP.</li></ol>'+
+      '<p>برای باز شدن فرم، این راهنما را ببند.</p>'}},
   _soon:function(name){ return {
     title:{en:name+' — coming soon', fa:name+' — به‌زودی'},body:{
       en:'<p><b>'+esc(name)+'</b> cannot be created from the panel yet.</p><p>The chooser and this guide are in place for it; the create flow will be added in a later phase. For now, use <b>Backhaul</b>.</p>',
@@ -3731,7 +4160,7 @@ const TUTORIALS={
   }
 };
 
-function openNewTunnel(){
+function openNewTunnel(pretransport){
   ntMsg('');
   ntEditMode='';
   $('nttitle').textContent=T('New tunnel');
@@ -3766,6 +4195,10 @@ function openNewTunnel(){
   $('nt-obfs').value='noise'; $('nt-tlssni').value='';
   $('nt-tls-cert').value='self'; $('nt-tls-email').value='';
   ntSync(); ntSuggestName();
+  // A preselected transport (standalone transport card) wins over the
+  // default "tcp" set above; run its change handler so the matching rows
+  // show.
+  if(pretransport){ $('nt-transport').value=pretransport; ntTransportChange(); }
   $('newtun').classList.add('on');
 }
 
@@ -4111,6 +4544,8 @@ async function editTunnel(name){
   if(tt==='packet'){ openPacketEdit(name); return; }
   if(tt==='ssh'){ openSSHEdit(name); return; }
   if(tt==='hedioum'){ openHedioumEdit(name); return; }
+  if(tt==='shadowsocks'){ openSSEdit(name); return; }
+  if(tt==='trojan'){ openTrojanEdit(name); return; }
   let req;
   try{
     const r=await fetch('/api/tunnels/get?name='+encodeURIComponent(name));

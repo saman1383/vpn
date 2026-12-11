@@ -14,7 +14,9 @@ import (
 	"github.com/saman1383/vpn/internal/hedioum"
 	"github.com/saman1383/vpn/internal/packet"
 	"github.com/saman1383/vpn/internal/rathole"
+	"github.com/saman1383/vpn/internal/shadowsocks"
 	sshtunnel "github.com/saman1383/vpn/internal/ssh"
+	"github.com/saman1383/vpn/internal/trojan"
 	"github.com/saman1383/vpn/internal/wireguard"
 
 	"github.com/saman1383/vpn/internal/server"
@@ -171,6 +173,47 @@ func runEngine(cfg *config.Config, ctx context.Context, configPath string, apply
 		}
 		<-ctx.Done()
 		logger.Println("shutting down hedioum...")
+		return
+	}
+
+	// Shadowsocks2022 is a two-role SIP022 proxy — the server is the abroad
+	// exit, the client the Iran entry with a local SOCKS5 — so, like the
+	// other direct types, it has its own config section and engine.
+	if role := cfg.Shadowsocks.Role; role != "" {
+		startMetrics(ctx, configPath, "shadowsocks", role)
+		switch role {
+		case "server":
+			if err := shadowsocks.RunServer(ctx, cfg.Shadowsocks); err != nil {
+				logger.Fatalf("shadowsocks: %v", err)
+			}
+		case "client":
+			if err := shadowsocks.RunClient(ctx, cfg.Shadowsocks); err != nil {
+				logger.Fatalf("shadowsocks: %v", err)
+			}
+		default:
+			logger.Fatalf("shadowsocks: unknown role %q", role)
+		}
+		logger.Println("shutting down shadowsocks...")
+		return
+	}
+
+	// Trojan is a TLS-camouflaged two-role proxy with the same topology as
+	// Shadowsocks — its own section and engine.
+	if role := cfg.Trojan.Role; role != "" {
+		startMetrics(ctx, configPath, "trojan", role)
+		switch role {
+		case "server":
+			if err := trojan.RunServer(ctx, cfg.Trojan); err != nil {
+				logger.Fatalf("trojan: %v", err)
+			}
+		case "client":
+			if err := trojan.RunClient(ctx, cfg.Trojan); err != nil {
+				logger.Fatalf("trojan: %v", err)
+			}
+		default:
+			logger.Fatalf("trojan: unknown role %q", role)
+		}
+		logger.Println("shutting down trojan...")
 		return
 	}
 

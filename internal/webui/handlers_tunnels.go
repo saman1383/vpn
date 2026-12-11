@@ -524,3 +524,201 @@ func decodeTunnelName(r *http.Request) string {
 	}
 	return strings.TrimSpace(r.FormValue("name"))
 }
+
+// handleSSServerCreate starts a Shadowsocks2022 server (abroad exit) or edits
+// one. On a fresh create the response carries the effective password so the
+// panel can show it once for copying into the client; an edit never echoes it
+// back (an empty password on save keeps the stored key).
+func (s *server) handleSSServerCreate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxTunnelBody)
+	var req struct {
+		Name       string `json:"name"`
+		ListenPort int    `json:"listenPort"`
+		Method     string `json:"method"`
+		Password   string `json:"password"`
+		Edit       bool   `json:"edit"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "could not read the request: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	if req.Edit {
+		if err := manage.UpdateSS(req.Name, manage.SSEdit{
+			Role:       "server",
+			ListenPort: req.ListenPort,
+			Method:     req.Method,
+			Password:   req.Password,
+		}); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		writeJSON(w, map[string]any{"status": "ok", "name": strings.TrimSpace(req.Name), "edit": true})
+		return
+	}
+	password, err := manage.CreateSSServer(req.Name, req.ListenPort, req.Method, req.Password)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJSON(w, map[string]any{"status": "ok", "name": strings.TrimSpace(req.Name), "password": password})
+}
+
+// handleSSClientCreate starts a Shadowsocks2022 client (Iran entry) or edits
+// one: a local SOCKS5 that dials the abroad server.
+func (s *server) handleSSClientCreate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxTunnelBody)
+	var req struct {
+		Name       string `json:"name"`
+		Host       string `json:"host"`
+		ServerPort int    `json:"serverPort"`
+		Method     string `json:"method"`
+		Password   string `json:"password"`
+		SocksPort  int    `json:"socksPort"`
+		Edit       bool   `json:"edit"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "could not read the request: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	var err error
+	if req.Edit {
+		err = manage.UpdateSS(req.Name, manage.SSEdit{
+			Role:       "client",
+			ServerAddr: req.Host,
+			ServerPort: req.ServerPort,
+			Method:     req.Method,
+			Password:   req.Password,
+			SocksPort:  req.SocksPort,
+		})
+	} else {
+		err = manage.CreateSSClient(req.Name, req.Host, req.ServerPort, req.Method, req.Password, "127.0.0.1", req.SocksPort)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJSON(w, map[string]any{"status": "ok", "name": strings.TrimSpace(req.Name)})
+}
+
+// handleSSGet returns a Shadowsocks tunnel's config so the panel can prefill
+// its edit form. The password is not returned — an empty password on save
+// keeps it.
+func (s *server) handleSSGet(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	if name == "" {
+		http.Error(w, "missing tunnel name", http.StatusBadRequest)
+		return
+	}
+	view, err := manage.SSForEdit(name)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	view.Password = "" // never send the password back to the browser
+	writeJSON(w, view)
+}
+
+// handleTrojanServerCreate starts a Trojan server (abroad exit) or edits one:
+// TLS termination with the shared password checked as its SHA-224.
+func (s *server) handleTrojanServerCreate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxTunnelBody)
+	var req struct {
+		Name       string `json:"name"`
+		ListenPort int    `json:"listenPort"`
+		Password   string `json:"password"`
+		SNI        string `json:"sni"`
+		CertFile   string `json:"certFile"`
+		KeyFile    string `json:"keyFile"`
+		Edit       bool   `json:"edit"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "could not read the request: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	var err error
+	if req.Edit {
+		err = manage.UpdateTrojan(req.Name, manage.TrojanEdit{
+			Role:       "server",
+			ListenPort: req.ListenPort,
+			Password:   req.Password,
+			CertFile:   req.CertFile,
+			KeyFile:    req.KeyFile,
+		})
+	} else {
+		err = manage.CreateTrojanServer(req.Name, req.ListenPort, req.Password, req.SNI, req.CertFile, req.KeyFile)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJSON(w, map[string]any{"status": "ok", "name": strings.TrimSpace(req.Name)})
+}
+
+// handleTrojanClientCreate starts a Trojan client (Iran entry) or edits one:
+// a local SOCKS5 that dials the abroad server over TLS.
+func (s *server) handleTrojanClientCreate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxTunnelBody)
+	var req struct {
+		Name       string `json:"name"`
+		Host       string `json:"host"`
+		ServerPort int    `json:"serverPort"`
+		Password   string `json:"password"`
+		SocksPort  int    `json:"socksPort"`
+		Edit       bool   `json:"edit"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "could not read the request: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	var err error
+	if req.Edit {
+		err = manage.UpdateTrojan(req.Name, manage.TrojanEdit{
+			Role:       "client",
+			ServerAddr: req.Host,
+			ServerPort: req.ServerPort,
+			Password:   req.Password,
+			SocksPort:  req.SocksPort,
+		})
+	} else {
+		err = manage.CreateTrojanClient(req.Name, req.Host, req.ServerPort, req.Password, "127.0.0.1", req.SocksPort)
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJSON(w, map[string]any{"status": "ok", "name": strings.TrimSpace(req.Name)})
+}
+
+// handleTrojanGet returns a Trojan tunnel's config so the panel can prefill
+// its edit form. The password is not returned — an empty password on save
+// keeps it.
+func (s *server) handleTrojanGet(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	if name == "" {
+		http.Error(w, "missing tunnel name", http.StatusBadRequest)
+		return
+	}
+	view, err := manage.TrojanForEdit(name)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	view.Password = "" // never send the password back to the browser
+	writeJSON(w, view)
+}

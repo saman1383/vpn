@@ -74,6 +74,27 @@ func List() []Tunnel {
 			} else {
 				t.Addr = fmt.Sprintf(":%d", cfg.Hedioum.ListenPort)
 			}
+		case cfg.Shadowsocks.Role != "":
+			// Shadowsocks2022 is a two-role SIP022 proxy with the same
+			// topology as Trojan: the server is the abroad exit (its listen
+			// port), the client the Iran entry that dials it.
+			t.Role = cfg.Shadowsocks.Role
+			t.Transport = "shadowsocks"
+			if cfg.Shadowsocks.Role == "server" {
+				t.Addr = fmt.Sprintf(":%d", cfg.Shadowsocks.ListenPort)
+			} else {
+				t.Addr = fmt.Sprintf("%s:%d", cfg.Shadowsocks.ServerAddr, cfg.Shadowsocks.ServerPort)
+			}
+		case cfg.Trojan.Role != "":
+			// Trojan is a TLS-camouflaged two-role proxy: same shape as
+			// Shadowsocks — server listens, client dials.
+			t.Role = cfg.Trojan.Role
+			t.Transport = "trojan"
+			if cfg.Trojan.Role == "server" {
+				t.Addr = fmt.Sprintf(":%d", cfg.Trojan.ListenPort)
+			} else {
+				t.Addr = fmt.Sprintf("%s:%d", cfg.Trojan.ServerAddr, cfg.Trojan.ServerPort)
+			}
 		case cfg.Server.BindAddr != "":
 			t.Role = "server"
 			t.Transport = string(cfg.Server.Transport)
