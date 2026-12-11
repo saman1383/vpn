@@ -113,6 +113,13 @@ func tunnelHealthWith(t Tunnel, pairs [][2]string, active map[string]bool) Healt
 		// reports online.
 		h.Connected = true
 		h.State, h.Detail = "online", "running"
+	case (t.Transport == "shadowsocks" || t.Transport == "trojan") && t.Role == "server":
+		// An exit server accepts any number of clients at any moment, so an
+		// idle one is healthy — the same reading the panel gives the Hedioum
+		// foreign node. The client's persistent socket to the abroad server is
+		// observable, so it keeps the generic check below.
+		h.Connected = true
+		h.State, h.Detail = "online", "running"
 	case t.Transport == "hedioum":
 		// Hedioum is a two-node pool proxy. The iran hub keeps a warm pool of
 		// pipes to the foreign node and writes the live count into the metrics

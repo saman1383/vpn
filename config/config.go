@@ -623,12 +623,88 @@ type HedioumConfig struct {
 	LogLevel string `toml:"log_level"` // none/debug/info/warn/error (default info)
 }
 
+// ShadowsocksConfig is the Shadowsocks2022 tunnel: a two-role proxy speaking
+// the SIP022 "2022-blake3-*" AEAD ciphers (salt + AEAD-chunked stream, BLAKE3
+// session subkeys, ±30s timestamp window). The server role is the abroad exit
+// that listens for SS clients and dials the open internet; the client role is
+// the Iran entry that exposes a local SOCKS5 and dials the server. It has its
+// own section and engine, like WireGuard and Packet, and ignores the
+// [server]/[client] sections. TCP only: the SOCKS5 endpoint answers CONNECT.
+type ShadowsocksConfig struct {
+	Role string `toml:"role"` // "server" (abroad) or "client" (Iran)
+
+	Method   string `toml:"method"`   // 2022-blake3-aes-128-gcm (default), 2022-blake3-aes-256-gcm, 2022-blake3-chacha20-poly1305
+	Password string `toml:"password"` // base64 PSK, identical on both ends
+
+	// ---- Server (abroad exit) fields ----
+
+	// ListenAddr is the bind address for SS clients (e.g. "0.0.0.0").
+	ListenAddr string `toml:"listen_addr"`
+	// ListenPort is the public port the SS server listens on.
+	ListenPort int `toml:"listen_port"`
+
+	// ---- Client (Iran entry) fields ----
+
+	// ServerAddr/ServerPort is the abroad SS server the client dials.
+	ServerAddr string `toml:"server_addr"`
+	ServerPort int    `toml:"server_port"`
+	// SocksBind/SocksPort is the localhost SOCKS5 endpoint X-UI/Xray point
+	// their outbound at (defaults: 127.0.0.1 and a per-tunnel port).
+	SocksBind string `toml:"socks_bind"`
+	SocksPort int    `toml:"socks_port"`
+
+	LogLevel string `toml:"log_level"` // none/debug/info/warn/error (default info)
+}
+
+// TrojanConfig is the Trojan tunnel: a TLS-camouflaged proxy whose payload is
+// indistinguishable from ordinary TLS to a DPI probe. The password travels
+// inside the TLS application data as the first line: hex-encoded SHA-224 of
+// the password, CRLF, then a SOCKS-style request (CMD + ATYP + ADDR + PORT),
+// CRLF, then the relayed bytes. The server role is the abroad exit that
+// terminates TLS (its own certificate or a self-signed one generated at
+// create time) and dials the open internet; the client role is the Iran
+// entry that exposes a local SOCKS5 and dials the server with SNI set to the
+// configured domain. Own section and engine; ignores [server]/[client].
+// TCP only: the SOCKS5 endpoint answers CONNECT.
+type TrojanConfig struct {
+	Role string `toml:"role"` // "server" (abroad) or "client" (Iran)
+
+	// ---- Server (abroad exit) fields ----
+
+	// ListenAddr is the bind address for Trojan clients (e.g. "0.0.0.0").
+	ListenAddr string `toml:"listen_addr"`
+	// ListenPort is the public TLS port the Trojan server listens on.
+	ListenPort int `toml:"listen_port"`
+	// Password is the shared plaintext password; both ends must match. The
+	// server only ever puts its SHA-224 hash on the wire.
+	Password string `toml:"password"`
+	// CertFile/KeyFile is the PEM certificate pair presented to clients.
+	// When empty the manage layer generates a self-signed pair per tunnel.
+	CertFile string `toml:"cert_file"`
+	KeyFile  string `toml:"key_file"`
+
+	// ---- Client (Iran entry) fields ----
+
+	// ServerAddr is the abroad host (also used as the TLS SNI), ServerPort
+	// the server's listen port.
+	ServerAddr string `toml:"server_addr"`
+	ServerPort int    `toml:"server_port"`
+	// SocksBind/SocksPort is the localhost SOCKS5 endpoint X-UI/Xray point
+	// their outbound at (defaults: 127.0.0.1 and a per-tunnel port).
+	SocksBind string `toml:"socks_bind"`
+	SocksPort int    `toml:"socks_port"`
+
+	LogLevel string `toml:"log_level"` // none/debug/info/warn/error (default info)
+}
+
 // Config represents the complete configuration, including both server and client settings.
 type Config struct {
-	Server    ServerConfig    `toml:"server"`
-	Client    ClientConfig    `toml:"client"`
-	WireGuard WireGuardConfig `toml:"wireguard"`
-	Packet    PacketConfig    `toml:"packet"`
-	SSH       SSHConfig       `toml:"ssh"`
-	Hedioum   HedioumConfig   `toml:"hedioum"`
+	Server      ServerConfig      `toml:"server"`
+	Client      ClientConfig      `toml:"client"`
+	WireGuard   WireGuardConfig   `toml:"wireguard"`
+	Packet      PacketConfig      `toml:"packet"`
+	SSH         SSHConfig         `toml:"ssh"`
+	Hedioum     HedioumConfig     `toml:"hedioum"`
+	Shadowsocks ShadowsocksConfig `toml:"shadowsocks"`
+	Trojan      TrojanConfig      `toml:"trojan"`
 }

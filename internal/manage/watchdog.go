@@ -78,7 +78,13 @@ func tunnelHealthy(t Tunnel, pairs [][2]string) bool {
 	// whose liveness is the SSH connection the engine holds — neither has a
 	// kernel socket to observe, so a running service is treated as healthy (as
 	// with WireGuard) rather than restarted on a check that can never succeed.
-	if t.Transport == "packet" || t.Transport == "ssh" || t.Transport == "hedioum" {
+	// An idle Shadowsocks/Trojan server is likewise healthy: it accepts any
+	// number of clients at any time, so "no client connected right now" is its
+	// normal resting state, not a fault to restart out of. Their clients do
+	// hold one persistent socket to the abroad server and fall through to the
+	// generic peer check below.
+	if t.Transport == "packet" || t.Transport == "ssh" || t.Transport == "hedioum" ||
+		((t.Transport == "shadowsocks" || t.Transport == "trojan") && t.Role == "server") {
 		return true
 	}
 
